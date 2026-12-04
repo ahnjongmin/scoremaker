@@ -1,0 +1,36 @@
+id: violin
+version: 1
+family: strings_bowed
+names: {en: Violin, ko: 바이올린}
+abbrev: {en: Vln., ko: Vln.}
+midi_program: 41
+transposition: {chromatic: 0, diatonic: 0, octave_display: 0}
+clefs: {default: treble, allowed: [treble]}
+range:
+  absolute: {min: 55, max: 103}
+  professional: {min: 55, max: 100}
+  comfortable_by_level:
+    beginner: {min: 55, max: 76}
+    intermediate: {min: 55, max: 84}
+    advanced: {min: 55, max: 93}
+    professional: {min: 55, max: 100}
+  sweet_spot: {min: 62, max: 88}
+polyphony:
+  max_simultaneous: 4
+  sustained_max: 2
+  by_level: {beginner: 1, intermediate: 2, advanced: 2, professional: 3}
+strings: {open: [55, 62, 69, 76]}
+techniques:
+  available: [arco, pizzicato, legato, staccato, spiccato, tremolo, double_stop, trill, con_sordino,
+              col_legno, sul_ponticello, sul_tasto, harmonic_natural, harmonic_artificial, glissando]
+  by_level:
+    beginner: [arco, pizzicato, legato, staccato]
+    intermediate: [arco, pizzicato, legato, staccato, spiccato, tremolo, double_stop, trill, con_sordino]
+    advanced: [arco, pizzicato, legato, staccato, spiccato, tremolo, double_stop, trill, con_sordino,
+               col_legno, sul_ponticello, sul_tasto, harmonic_natural, glissando]
+    professional: all
+roles_suitable: [melody, countermelody, harmony_pad, harmony_rhythmic, arpeggio, inner_voice, doubling, fill]
+default_role: melody
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 19, professional: 24}
+notation: {staves: 1}

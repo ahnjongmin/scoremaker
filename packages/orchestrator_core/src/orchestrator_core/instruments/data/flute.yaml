@@ -1,0 +1,36 @@
+id: flute
+version: 1
+family: woodwind
+names: {en: Flute, ko: 플루트}
+abbrev: {en: Fl., ko: Fl.}
+midi_program: 74
+transposition: {chromatic: 0, diatonic: 0, octave_display: 0}
+clefs: {default: treble, allowed: [treble]}
+range:
+  absolute: {min: 59, max: 98}
+  professional: {min: 60, max: 96}
+  comfortable_by_level:
+    beginner: {min: 62, max: 79}
+    intermediate: {min: 60, max: 93}
+    advanced: {min: 60, max: 96}
+    professional: {min: 60, max: 96}
+  sweet_spot: {min: 67, max: 91}
+polyphony:
+  max_simultaneous: 1
+  sustained_max: 1
+  by_level: {beginner: 1, intermediate: 1, advanced: 1, professional: 1}
+techniques:
+  available: [legato, staccato, double_tongue, triple_tongue, flutter_tongue, trill, harmonic_natural, glissando]
+  by_level:
+    beginner: [legato, staccato]
+    intermediate: [legato, staccato, trill, double_tongue]
+    advanced: all
+    professional: all
+roles_suitable: [melody, countermelody, doubling, fill, arpeggio, harmony_pad]
+default_role: melody
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 19, professional: 24}
+breath:
+  max_phrase_seconds: {beginner: 4, intermediate: 7, advanced: 10, professional: 12}
+  min_breath_gap_beats: 0.5
+notation: {staves: 1}

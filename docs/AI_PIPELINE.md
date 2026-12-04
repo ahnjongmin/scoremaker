@@ -150,7 +150,7 @@ symbolic(MIDI/XML)→ parse → (MIDI면) 양자화/철자 추정 → 트랙 역
 
 (기록용, 미구현)
 
-- 모델: `claude-opus-5-5` (Anthropic API, Python `anthropic` SDK), 구조화 출력(`output_config.format`)으로 `ArrangementPlan` JSON Schema 강제, `thinking: {type: "adaptive"}`. 거절(refusal) 대비 서버측 fallback 설정 및 실패 시 규칙 전략으로 폴백.
+- 모델: 외부 LLM API(오너 미승인), 구조화 출력(`output_config.format`)으로 `ArrangementPlan` JSON Schema 강제, `thinking: {type: "adaptive"}`. 거절(refusal) 대비 서버측 fallback 설정 및 실패 시 규칙 전략으로 폴백.
 - 입력(요약만, 음표 원본 미전송): 섹션 목록·길이, 코드 진행 요약, 멜로디 음역/밀도 통계, 편성·난이도, 스타일, 사용자 제약(자연어).
 - 출력은 스키마 검증 → 규칙 전략과 비교 검증(예: 음역상 불가능한 역할 배정 거부) → 병합.
 - 비용 추정: 입력 ~10–20K 토큰, 출력 ~3–6K(사고 토큰 포함 시 증가) → 정가 기준($4/$20 per MTok) 편곡 1회 약 **$0.10~0.30**. 시스템 프롬프트·스키마는 prompt caching으로 절감.

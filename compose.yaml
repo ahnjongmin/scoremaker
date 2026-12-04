@@ -1,0 +1,70 @@
+# Local full stack: docker compose up --build  →  http://localhost:3000
+name: scoremaker
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgresql+psycopg://scoremaker:scoremaker@postgres:5432/scoremaker
+  REDIS_URL: redis://redis:6379/0
+  STORAGE_DIR: /data/storage
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-dev-only-change-me}
+  PIPELINE_PROFILE: mock
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: scoremaker
+      POSTGRES_PASSWORD: scoremaker
+      POSTGRES_DB: scoremaker
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoremaker"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.api }
+    image: scoremaker-api:dev
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    image: scoremaker-api:dev
+    environment: *api-env
+    volumes: [storage:/data/storage]
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health').status==200 else 1)"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    image: scoremaker-api:dev
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "-Q", "pipeline", "-c", "2", "--loglevel=info"]
+    environment: *api-env
+    volumes: [storage:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: infra/docker/Dockerfile.web, args: { API_INTERNAL_URL: "http://api:8000" } }
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  storage:

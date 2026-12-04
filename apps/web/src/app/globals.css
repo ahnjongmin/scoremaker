@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --color-ink-950: #0b0d10;
+  --color-ink-900: #111418;
+  --color-ink-850: #161a1f;
+  --color-ink-800: #1c2127;
+  --color-ink-700: #2a3038;
+  --color-ink-600: #3a424c;
+  --color-ink-400: #8a94a1;
+  --color-ink-300: #aab3bf;
+  --color-ink-100: #e6e9ee;
+  --color-accent-300: #ffd180;
+  --color-accent-400: #ffb84d;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink-950 text-ink-100 antialiased;
+}
+
+/* striped warning band used for MOCK / test-data labelling */
+.mock-stripes {
+  background-image: repeating-linear-gradient(-45deg, rgb(245 158 11 / 0.14) 0 10px, rgb(245 158 11 / 0.04) 10px 20px);
+}
+
+input[type="range"] {
+  accent-color: var(--color-accent-400);
+}
+
+::selection {
+  background: rgb(255 184 77 / 0.35);
+}

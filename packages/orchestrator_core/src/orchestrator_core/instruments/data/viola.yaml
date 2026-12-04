@@ -1,0 +1,35 @@
+id: viola
+version: 1
+family: strings_bowed
+names: {en: Viola, ko: 비올라}
+abbrev: {en: Vla., ko: Vla.}
+midi_program: 42
+transposition: {chromatic: 0, diatonic: 0, octave_display: 0}
+clefs: {default: alto, allowed: [alto, treble]}
+range:
+  absolute: {min: 48, max: 88}
+  professional: {min: 48, max: 84}
+  comfortable_by_level:
+    beginner: {min: 48, max: 69}
+    intermediate: {min: 48, max: 74}
+    advanced: {min: 48, max: 81}
+    professional: {min: 48, max: 84}
+  sweet_spot: {min: 53, max: 76}
+polyphony:
+  max_simultaneous: 4
+  sustained_max: 2
+  by_level: {beginner: 1, intermediate: 2, advanced: 2, professional: 3}
+strings: {open: [48, 55, 62, 69]}
+techniques:
+  available: [arco, pizzicato, legato, staccato, spiccato, tremolo, double_stop, trill, con_sordino,
+              col_legno, sul_ponticello, sul_tasto, harmonic_natural, glissando]
+  by_level:
+    beginner: [arco, pizzicato, legato, staccato]
+    intermediate: [arco, pizzicato, legato, staccato, spiccato, tremolo, double_stop, trill, con_sordino]
+    advanced: all
+    professional: all
+roles_suitable: [inner_voice, harmony_pad, harmony_rhythmic, countermelody, melody, arpeggio, doubling, fill]
+default_role: inner_voice
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 17, professional: 24}
+notation: {staves: 1}

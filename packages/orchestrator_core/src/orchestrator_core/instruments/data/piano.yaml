@@ -1,0 +1,36 @@
+id: piano
+version: 1
+family: keyboard
+names: {en: Piano, ko: 피아노}
+abbrev: {en: Pno., ko: Pno.}
+midi_program: 1
+transposition: {chromatic: 0, diatonic: 0, octave_display: 0}
+clefs: {default: grand, allowed: [treble, bass]}
+range:
+  absolute: {min: 21, max: 108}
+  professional: {min: 21, max: 108}
+  comfortable_by_level:
+    beginner: {min: 36, max: 84}
+    intermediate: {min: 28, max: 96}
+    advanced: {min: 21, max: 108}
+    professional: {min: 21, max: 108}
+  sweet_spot: {min: 36, max: 96}
+polyphony:
+  max_simultaneous: 10
+  sustained_max: 10
+  by_level: {beginner: 4, intermediate: 6, advanced: 8, professional: 10}
+keyboard:
+  max_notes_per_hand: 5
+  hand_span_semitones: {beginner: 12, intermediate: 14, advanced: 16, professional: 16}
+techniques:
+  available: [legato, staccato, pedal, una_corda, arpeggiated_chord, trill, glissando, tremolo]
+  by_level:
+    beginner: [legato, staccato, pedal]
+    intermediate: [legato, staccato, pedal, una_corda, arpeggiated_chord, trill]
+    advanced: all
+    professional: all
+roles_suitable: [harmony_pad, harmony_rhythmic, bass, melody, arpeggio, countermelody, inner_voice, doubling, fill]
+default_role: harmony_rhythmic
+idiom:
+  max_leap_semitones: {beginner: 12, intermediate: 19, advanced: 24, professional: 36}
+notation: {staves: 2}
