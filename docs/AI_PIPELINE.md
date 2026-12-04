@@ -15,8 +15,8 @@
 | 실제 연주 가능한 악보는 어떻게? | 악기 DB 제약을 **생성 단계의 하드 제약**(CP-SAT/DP 최적화)으로 넣고, 독립 Validation Engine으로 재검증 + 자동 수정 루프. LLM은 음표를 만들지 않음. §6 |
 | Mode A/B 분리는? | 같은 AnalysisIR, 다른 Policy 객체. A는 "새 음 생성 금지·원음 보존 손실 최대 가중", B는 "골격만 사용·텍스처 생성 허용". ARCHITECTURE §5.3 |
 | 음표 신뢰도 평가는? | 모델 확률 + 스템 품질 + 모델 간 일치 + 화성 적합도 + 길이 안정성 결합 후 평가셋으로 보정. MUSICAL_IR §7 |
-| 처리 비용/GPU? | 4분 곡 기준 GPU(T4/L4급) 약 30~90초, VRAM 4~8 GB. 곡당 GPU 비용 대략 $0.005~0.03. CPU-only도 가능(3~10분). LLM 사용 시 편곡 1회 약 $0.1~0.3. §8 |
-| 라이선스 상용 적합성? | 코드 대부분 MIT/Apache/BSD로 적합. **위험은 가중치의 학습 데이터**(MUSDB18, MAESTRO 등 비상업 데이터셋). madmom 모델·Essentia는 비상업/AGPL로 제외. §9 |
+| 처리 비용/GPU? | 4분 곡 기준 GPU(T4/L4급) 약 30~90초, VRAM 4~8 GB. 서버리스 GPU 곡당 약 30~170원, CPU-only 무료 구성 가능(5~12분). LLM 미사용(D-006). 예산 상한 곡당 2,000원(D-005) 충족. §8, ARCHITECTURE §12 |
+| 라이선스 상용 적합성? (D-004: private 진행으로 가중치 리스크 보류) | 코드 대부분 MIT/Apache/BSD로 적합. **위험은 가중치의 학습 데이터**(MUSDB18, MAESTRO 등 비상업 데이터셋). madmom 모델·Essentia는 비상업/AGPL로 제외. §9 |
 
 ## 2. 기술적 현실 평가
 
@@ -144,7 +144,11 @@ symbolic(MIDI/XML)→ parse → (MIDI면) 양자화/철자 추정 → 트랙 역
   - < 50: 리하모니제이션, 멜로디 부분 변주, 구조 재배치(인트로/아웃트로 생성)
   - 결과의 Fidelity Metrics를 측정해 목표 대비 편차를 리포트(설정이 실제 반영됐는지 검증).
 
-### 6.4 LLM Strategy Adapter
+### 6.4 LLM Strategy Adapter — ⛔ 사용 안 함 (D-006)
+
+> 오너 결정으로 LLM은 사용하지 않는다. 아래는 향후 재검토를 위한 기록이며 구현하지 않는다. Strategy Layer는 **규칙 기반 전략**만 구현: 섹션 기능(intro/verse/chorus…)·반복 그룹·에너지 곡선(RMS, 음표 밀도)·편성·스타일 → 역할 배정 표·텍스처 패턴·다이내믹을 결정하는 결정론적 규칙 + 점수화 탐색.
+
+(기록용, 미구현)
 
 - 모델: `claude-opus-5-5` (Anthropic API, Python `anthropic` SDK), 구조화 출력(`output_config.format`)으로 `ArrangementPlan` JSON Schema 강제, `thinking: {type: "adaptive"}`. 거절(refusal) 대비 서버측 fallback 설정 및 실패 시 규칙 전략으로 폴백.
 - 입력(요약만, 음표 원본 미전송): 섹션 목록·길이, 코드 진행 요약, 멜로디 음역/밀도 통계, 편성·난이도, 스타일, 사용자 제약(자연어).

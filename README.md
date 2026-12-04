@@ -18,3 +18,4 @@
 | 8 | [DEVELOPMENT_ROADMAP](docs/DEVELOPMENT_ROADMAP.md) | Phase 0–10, 종료 기준, 순서 조정 제안 |
 | 9 | [TEST_PLAN](docs/TEST_PLAN.md) | 소프트웨어/AI 정확도/음악 품질 테스트, 평가셋 |
 | 10 | [RISK_REGISTER](docs/RISK_REGISTER.md) | 리스크 목록, 불가능·저정확도 항목과 대안 |
+| — | [DECISIONS](docs/DECISIONS.md) | 오너 결정 기록 (다른 문서보다 우선) |

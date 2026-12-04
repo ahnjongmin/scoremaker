@@ -8,7 +8,7 @@
 ## 1. 공통 규약
 
 - Base URL: `/api/v1`
-- 인증: `Authorization: Bearer <Supabase JWT>` (모든 엔드포인트, `/health` 제외)
+- 인증: `Authorization: Bearer <JWT>` 또는 httpOnly 쿠키 `sm_access`(+ 변경 요청 시 `X-CSRF-Token`) — D-007. `/health`, `/auth/*` 제외
 - 콘텐츠: `application/json; charset=utf-8`
 - ID: UUID 문자열
 - 시간: RFC 3339 UTC
@@ -187,9 +187,7 @@
       { "type": "rest", "part": "Flute", "measures": [1, 8] },
       { "type": "technique_forbid", "part": "Cello", "technique": "pizzicato" }
     ],
-    "natural_language_constraints": "후렴에서는 첼로가 멜로디를 한 번 받아주세요",
-    "use_llm": true,                      // 서버 설정상 LLM 비활성 시 무시되고 plan_source=rules
-    "seed": 42
+    "seed": 42                            // D-006: LLM/자연어 제약 없음
   } }
 // 202
 { "arrangement": { "id": "…" }, "job": { "id": "…", "status": "queued" } }
@@ -199,11 +197,10 @@
 
 ```json
 { "version": 1, "status": "valid_with_warnings", "engine_version": "0.1.0",
-  "plan_source": "llm+rules", "mode": "rearrangement",
+  "plan_source": "rules", "mode": "rearrangement",
   "fidelity_metrics": { "melody_pitch_preservation": 0.94, "harmony_preservation": 0.81, "rhythm_similarity": 0.62 },
   "validation": { "errors": 0, "warnings": 5, "info": 12, "auto_fix_rounds": 1 },
   "parts": [ { "id": "vln1", "label": "Violin I", "instrument_id": "violin" }, … ],
-  "llm_usage": { "model": "claude-opus-5-5", "input_tokens": 14210, "output_tokens": 3880 },
   "exports_available": ["musicxml","midi","pdf_score","pdf_parts","mp3"] }
 ```
 
@@ -251,7 +248,6 @@ SSE 미지원 환경은 폴링(2~5초 지수 증가).
 - 모든 리소스 조회는 owner 검사, 타인 리소스는 404.
 - presigned URL TTL: 업로드 15분, 다운로드 10분. URL은 로그에 남기지 않음.
 - JSON Patch 경로 화이트리스트, 최대 패치 크기(1 MB / 5,000 ops).
-- 자연어 제약 최대 1,000자, LLM 출력은 스키마 검증 후만 사용.
 - CORS: 웹 오리진만 허용. CSRF: Bearer 토큰 사용(쿠키 세션 미사용)으로 회피, BFF 사용 시 SameSite=strict 쿠키 + CSRF 토큰.
 - 업로드 파일명은 저장 키에 사용하지 않음(UUID 키).
 

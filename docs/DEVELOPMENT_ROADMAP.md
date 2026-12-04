@@ -64,6 +64,7 @@ MVP(내부 알파): ~16주, 공개 베타: ~24주. 오디오 분석 품질 목�
 ### Phase 2 — 음원 업로드 및 음악 분석 파이프라인 (병렬)
 - 업로드(presigned, 진행률, 재개), 서버 검증(ffprobe 샌드박스), 보존기간
 - Adapter 프레임워크 + registry + mock/production 구분 + 프로덕션 mock 차단
+- 우선순위(D-003): 팝/보컬곡 경로 → 합주곡 경로
 - 어댑터: Demucs, Basic Pitch, piano_transcription, torchcrepe, Beat This!/librosa, 자체 key/chord/structure
 - 입력 분류기 v1, 라우팅, 융합/신뢰도 v1, 양자화 v1
 - 분석 검토 UI(요약, 템포/키/코드/섹션 편집, 멜로디 피아노롤, 저신뢰 히트맵, 스템 재생)
@@ -84,10 +85,10 @@ MVP(내부 알파): ~16주, 공개 베타: ~24주. 오디오 분석 품질 목�
 
 ### Phase 5 — AI Re-arrangement Engine
 - Strategy Layer: 규칙 전략 v1(섹션 기능 기반 텍스처 계획), ArrangementPlan 스키마
-- LLM Adapter(오너 승인 시에만 활성): structured outputs, 폴백, 비용 기록, 프롬프트 캐싱
+- ~~LLM Adapter~~ — D-006으로 제외. 규칙 전략 고도화(섹션 기능·에너지 곡선 기반)
 - 보이싱 생성기, 텍스처 패턴 라이브러리(스타일 4종 × 역할), 대선율 생성기, fidelity 매핑, 키/템포 변경
-- 자연어 제약 → 구조화 제약 파서
-- **Exit**: Fidelity Metrics가 설정값에 단조(monotonic) 반응(fidelity↑ → 보존 지표↑) 테스트, 전문가 파일럿 평가(곡 10 × 평가자 3) 평균 ≥ 3.0(베타 목표 3.5), LLM off에서도 전 기능 동작
+- 구조화 제약 UI(역할 고정, 쉼, 주법 금지, 음역 제한)
+- **Exit**: Fidelity Metrics가 설정값에 단조(monotonic) 반응(fidelity↑ → 보존 지표↑) 테스트, 전문가 파일럿 평가(곡 10 × 평가자 3) 평균 ≥ 3.0(베타 목표 3.5)
 
 ### Phase 6b — Validation Engine 완성
 - 고급 규칙(LEAP, FAST_PASSAGE, BREATH, TECHNIQUE, PARALLEL_PERFECT, VOICE_CROSSING, DYNAMIC_REGISTER), 자동 수정 루프(≤3회), 규칙별 i18n 메시지, UI 하이라이트 연동

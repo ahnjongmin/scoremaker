@@ -56,7 +56,7 @@
 | 작업 큐 | **Celery 5 + Redis** | RQ, Dramatiq, Arq | 큐 라우팅(gpu/cpu/render), 재시도, chord/chain 지원. Redis 7.4+는 RSALv2/SSPL(8.x는 AGPLv3 옵션) → 내부 인프라 사용은 문제 없으나 **Valkey**(BSD)로 대체 가능하도록 설정만 의존 |
 | DB | **PostgreSQL 16** (Supabase 호환) | — | JSONB로 설정/메타데이터, RLS. 로컬은 순수 Postgres 컨테이너, Supabase는 배포 옵션 |
 | 오브젝트 스토리지 | **S3 호환 API** (로컬 MinIO / 배포 Supabase Storage 또는 S3/R2) | — | 대용량 음원·스템·IR은 DB가 아니라 스토리지. MinIO 서버는 AGPLv3이므로 **로컬 개발 전용**, 프로덕션은 관리형 S3 호환 서비스 |
-| Auth | **Supabase Auth (GoTrue)** JWT, API는 JWKS 검증 | Auth.js | 프론트/백 공통 JWT |
+| Auth | **자체 JWT 인증**(Argon2id + HS256 JWT, httpOnly 쿠키) — D-007 | Supabase Auth | 무료·로컬 완결, 검증부 교체 가능 |
 | ML 런타임 | **PyTorch 2.x** (BSD) | ONNX Runtime(MIT) | 추론 최적화 시 ONNX 내보내기 고려 |
 | Source separation | **Demucs v4 (htdemucs / htdemucs_ft)** MIT | BS-RoFormer/MelBand-RoFormer(커뮤니티 가중치, 라이선스 개별 확인) | AI_PIPELINE §3 |
 | 다성 채보 | **Basic Pitch** (Apache-2.0) | MT3/YourMT3(검토), 피아노 전용 모델 | AI_PIPELINE §4 |
@@ -69,7 +69,7 @@
 | PDF 사보 | **Verovio** (LGPL-3, Python 바인딩) → SVG → PDF(cairosvg/rsvg) | MuseScore CLI(GPL-3, 별도 프로세스·컨테이너), LilyPond(GPL) | 별도 프로세스로 호출해 라이선스 결합 회피. 품질 부족 시 MuseScore CLI 컨테이너를 대안 렌더러로 |
 | 오디오 렌더 | **FluidSynth**(LGPL-2.1, CLI/라이브러리 동적링크) + **MuseScore_General.sf3**(MIT) | Sonatina Symphonic Orchestra | 현악 사실감은 제한적. 상용 샘플은 비용 → 승인 후 |
 | 오디오 I/O | ffmpeg(LGPL 빌드 사용, GPL 컴포넌트 비활성), soundfile(BSD) | | |
-| LLM | **Anthropic Claude API** (`claude-opus-5-5`, structured outputs) — 선택적 | 결정론적 전략 엔진(항상 존재) | 유료 → 오너 승인 전에는 비활성 |
+| LLM | **사용 안 함 (D-006)** | 결정론적 규칙 전략 엔진 | StrategyAdapter 인터페이스만 유지 |
 | 컨테이너 | Docker / docker compose, 배포 시 GPU 노드풀 | | |
 
 ## 4. 모노레포 구조
@@ -241,3 +241,34 @@ Mode A와 Mode B의 분리는 **Policy 객체**로 구현한다. 두 정책은 �
 | ADR-005 | AGPL/GPL/비상업 모델은 프로덕션 프로세스에 링크 금지 (별도 프로세스·라이선스 검토 후만) | 제안 |
 | ADR-006 | MT3는 MVP 프로덕션 경로에서 제외, 연구 트랙으로 평가 후 도입 결정 | 제안 |
 | ADR-007 | Redis 호환 브로커 추상화(Valkey 대체 가능) | 제안 |
+
+## 12. 배포 비용 설계 (D-005: 무료 우선, 곡당 2,000원 미만)
+
+> 아래 무료 티어 조건·가격은 2026-12 시점 공급자 정책 확인이 필요하며 수시로 바뀐다. 실제 계정·리소스 생성은 오너 승인 후.
+
+### 12.1 권장 구성 A — 완전 무료(CPU-only)
+| 구성요소 | 서비스 | 비용 |
+|---|---|---|
+| VM (api, worker-cpu, redis, postgres, web) | Oracle Cloud Always Free Ampere A1 (ARM 4 OCPU / 24 GB RAM 범위) | 0원 |
+| 오브젝트 스토리지 | Cloudflare R2 무료 구간(약 10 GB, egress 무료) 또는 VM 디스크 | 0원 |
+| 웹 프론트 | 같은 VM(Next.js standalone) 또는 Cloudflare Pages | 0원 |
+| 도메인/TLS | Cloudflare DNS + Let's Encrypt | 도메인비만 |
+- 처리 성능: CPU-only 분석 4분 곡 ≈ 5~12분(ARM 4코어 추정, Phase 2 실측). 동시 1~2건 → 하루 약 100~250곡 처리 한계.
+- 곡당 한계비용: **0원**. 대신 대기 시간이 길다.
+
+### 12.2 권장 구성 B — 무료 + 서버리스 GPU 버스트 (곡당 과금)
+| 구성요소 | 서비스 | 비용 |
+|---|---|---|
+| 기본 인프라 | 구성 A와 동일 | 0원 |
+| GPU 분석 워커 | 사용 초 단위 과금 서버리스 GPU(Modal, RunPod Serverless 등, T4/L4급) | 곡당 GPU ≈ 60~150초(콜드스타트 포함) × 초당 약 $0.0003~0.0008 ≈ **$0.02~0.12 ≈ 30~170원** |
+| 스토리지 | R2 (스템 7일 수명주기) | 곡당 수 원 미만 |
+- 합계 곡당 **약 200원 미만**으로 상한(2,000원)의 1/10 수준. Modal 등은 월 무료 크레딧이 있어 초기 트래픽은 사실상 무료일 수 있음.
+- 운영 정책: 대기열이 길거나 사용자가 "빠른 처리" 선택 시 GPU, 그 외 CPU.
+
+### 12.3 피해야 할 것
+- Vercel Hobby: 상업적 사용 불가 조건 → 유료 전환 시점에 문제. 자체 VM 또는 Cloudflare Pages 사용.
+- Supabase 무료: 저장 1 GB·비활성 일시정지 → 음원 저장소로 부적합(DB 용도로만 고려).
+- 상시 켜진 GPU 인스턴스: 유휴 비용이 곡당 원가를 상한 이상으로 끌어올림.
+
+### 12.4 원가 모니터링
+`usage_events`에 단계별 처리시간·실행 위치(cpu/gpu)를 기록하고, 곡당 원가 추정치를 관리자 대시보드에 표시. 곡당 추정 원가가 1,000원을 넘으면 알림(상한 2,000원의 50%).
