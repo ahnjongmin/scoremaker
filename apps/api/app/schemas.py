@@ -238,6 +238,17 @@ class ArrangementSettings(BaseModel):
     tempo: TempoSetting = TempoSetting()
     constraints: list[Constraint] = Field(default_factory=list, max_length=100)
     seed: int = Field(default=0, ge=0, le=2**31 - 1)
+    # Phase 3: a user-edited ArrangementPlan (roles/patterns per section) to re-run with; validated on save
+    plan_override: dict[str, Any] | None = None
+
+    @field_validator("plan_override")
+    @classmethod
+    def _plan(cls, v: dict[str, Any] | None) -> dict[str, Any] | None:
+        if v is not None:
+            from orchestrator_core.arrange.plan import ArrangementPlan
+
+            ArrangementPlan.model_validate(v)
+        return v
 
 
 class ArrangementIn(BaseModel):

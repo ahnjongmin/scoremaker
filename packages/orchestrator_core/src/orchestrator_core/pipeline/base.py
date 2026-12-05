@@ -33,11 +33,14 @@ class PipelineContext:
     settings: dict[str, Any]
     project_title: str
     seed: int = 0
+    analysis_ir_json: str | None = None  # Phase 3: the analysis IR the arrangement is built from
+    member_ids: tuple[str, ...] = ()
+    member_roles_explicit: tuple[bool, ...] = ()  # the user picked the role (vs. instrument default)
 
 
 @dataclass(frozen=True)
 class Artifact:
-    kind: Literal["musicxml", "midi", "analysis_json", "pdf", "audio"]
+    kind: Literal["musicxml", "midi", "analysis_json", "pdf", "audio", "ir"]
     filename: str
     media_type: str
     content: bytes

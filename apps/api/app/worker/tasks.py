@@ -88,14 +88,19 @@ def execute_job(job_id: str) -> None:
         snap = job.settings_snapshot
         project_title = job.project.title
         expected_mode = job.execution_mode
+        pipeline_name = job.pipeline_name
 
     try:
-        pipeline = get_pipeline(s.pipeline_profile, s.app_env, s.mock_step_delay_s)
+        # the pipeline chosen when the job was created (arrangement engine when an analysis exists, else mock)
+        pipeline = get_pipeline(pipeline_name, s.app_env, s.mock_step_delay_s)
         if pipeline.execution_mode != expected_mode:
             raise RuntimeError("pipeline execution mode changed since job creation")
         ensemble = [
             ResolvedMember.model_validate({k: v for k, v in m.items() if k != "member_id"}) for m in snap["ensemble"]
         ]
+        ir_json = None
+        if snap.get("analysis"):
+            ir_json = get_storage().path(snap["analysis"]["storage_key"]).read_text("utf-8")
         ctx = PipelineContext(
             input_kind=snap["source"]["kind"],
             input_sha256=snap["source"]["sha256"],
@@ -104,6 +109,9 @@ def execute_job(job_id: str) -> None:
             settings=snap["arrangement"],
             project_title=project_title,
             seed=snap["arrangement"].get("seed", 0),
+            analysis_ir_json=ir_json,
+            member_ids=tuple(str(m.get("member_id")) for m in snap["ensemble"]),
+            member_roles_explicit=tuple(snap.get("member_roles_explicit") or ()),
         )
         result = pipeline.run(ctx, DbReporter(jid))
     except PipelineCancelled:

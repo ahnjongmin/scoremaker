@@ -22,7 +22,9 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
 
-    pipeline_profile: Literal["mock"] = "mock"  # Phase 1: only the mock pipeline exists
+    # "mock": projects without an audio analysis fall back to the labelled MOCK arrangement (dev/test only);
+    # "none": no fallback (409 NO_ANALYSIS). With an analysis, the real arrangement engine always runs (Phase 3).
+    pipeline_profile: Literal["mock", "none"] = "mock"
     mock_step_delay_s: float = 0.8
     celery_eager: bool = False
     # Phase 2: real audio analysis runs on a separate queue served by the ML worker image.

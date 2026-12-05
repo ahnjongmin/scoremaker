@@ -1,9 +1,10 @@
 """Musical IR v1 — analysis stage subset.
 
-Implemented now: provenance, source links (original asset + stems), tempo map, beat grid, time signatures,
-key map, measures (from downbeats), sections, chords, parts/voices/notes (performance time), layers,
-per-item confidence and source. Deferred to Phase 3 (quantisation): ``pos``/``duration`` rationals, rests,
-tuplets, ties, spelling — those fields exist and stay ``None`` here.
+Analysis stage (Phase 2): provenance, source links (original asset + stems), tempo map, beat grid, time
+signatures, key map, measures (from downbeats), sections, chords, parts/voices/notes (performance time), layers,
+per-item confidence and source.
+Arranged stage (Phase 3): quantised ``pos``/``duration`` (beats, rational), ``Part.instrument_id``, per-note
+``origin`` (arrangement provenance) and ``arrangement`` metadata. Rests/ties are implicit (gaps / exporter).
 """
 
 from __future__ import annotations
@@ -175,6 +176,18 @@ class ConfidenceDetail(_M):
     calibrated: bool = False
 
 
+class NoteOrigin(_M):
+    """How an arranged note came about (docs/MUSICAL_IR_SCHEMA.md §4)."""
+
+    source_note_ids: list[str] = []
+    operation: Literal["copy", "octave_shift", "split", "merge", "revoice", "generated_texture",
+                       "generated_counterline", "simplified", "transposed", "auto_fix"]  # fmt: skip
+    octave_shift: int = 0
+    generator: str | None = None
+    plan_ref: str | None = None
+    layer: str | None = None  # melody | bass | harmony | counter | texture
+
+
 class Note(_M):
     type: Literal["note"] = "note"
     id: str = Field(default_factory=new_id)
@@ -192,6 +205,8 @@ class Note(_M):
     confidence_detail: ConfidenceDetail | None = None
     source: Source
     flags: list[str] = []
+    staff: int = 1
+    origin: NoteOrigin | None = None
 
 
 class Voice(_M):
@@ -212,6 +227,8 @@ class Part(_M):
     id: str = Field(default_factory=new_id)
     name: str
     instrument_id: str | None = None
+    member_id: str | None = None
+    roles_by_section: list[str] = []
     source_stem: StemKind | None = None
     transcriber: str | None = None
     voices: list[Voice]
@@ -247,6 +264,21 @@ class GlobalInfo(_M):
         return self
 
 
+class ArrangementMetadata(_M):
+    analysis_ir_id: str | None
+    mode: Literal["preservation", "preservation_skeleton", "rearrangement"]
+    engine_version: str
+    settings: dict[str, object]
+    ensemble: list[dict[str, object]]
+    plan: dict[str, object]
+    plan_source: Literal["llm", "rules", "llm+rules", "rules+user", "llm+user"]
+    transposition_semitones: int = 0
+    tempo_scale: float = 1.0
+    fidelity_metrics: dict[str, object] = {}
+    seed: int = 0
+    source_kind: Literal["analysis", "oracle"] = "analysis"
+
+
 class IRDocument(_M):
     schema_version: Literal["1.0.0"] = SCHEMA_VERSION
     id: str = Field(default_factory=new_id)
@@ -257,8 +289,21 @@ class IRDocument(_M):
     parts: list[Part]
     layers: list[MusicalLayer] = []
     diagnostics: dict[str, object] = {}
+    arrangement: ArrangementMetadata | None = None
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+    @model_validator(mode="after")
+    def _arranged_invariants(self) -> IRDocument:
+        if self.stage == "arranged":
+            if self.arrangement is None:
+                raise ValueError("stage=arranged requires arrangement metadata")
+            for p in self.parts:
+                if not p.instrument_id:
+                    raise ValueError("stage=arranged: every part needs instrument_id")
+                if any(n.origin is None for v in p.voices for n in v.events):
+                    raise ValueError("stage=arranged: every note needs origin")
+        return self
 
     def canonical_json(self) -> str:
         return json.dumps(self.model_dump(mode="json", by_alias=True), sort_keys=True, separators=(",", ":"),
