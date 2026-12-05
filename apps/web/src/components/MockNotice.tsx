@@ -29,8 +29,8 @@ export function MockBanner({ compact = false }: { compact?: boolean }) {
         <p className="font-semibold">테스트 데이터 (MOCK) — 실제 AI 분석 결과가 아닙니다</p>
         {!compact && (
           <p className="mt-0.5 text-amber-200/80">
-            현재 개발 모드에서는 음악 분석 모델이 연결되어 있지 않습니다. 아래 결과는 업로드한 음원과 무관한 고정
-            테스트 악보(C장조 I–vi–IV–V)를 사용자 편성에 맞춰 배치한 것입니다. 실제 분석은 Phase 2에서 연결됩니다.
+            이 프로젝트는 음악 분석을 실행하지 않아 개발용 테스트 파이프라인이 사용되었습니다. 아래 결과는 업로드한 음원과
+            무관한 고정 테스트 악보(C장조 I–vi–IV–V)를 편성에 맞춰 배치한 것입니다. 분석을 실행한 뒤 다시 편곡하세요.
           </p>
         )}
       </div>

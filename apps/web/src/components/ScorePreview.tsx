@@ -38,7 +38,9 @@ export function ScorePreview({ url }: { url: string }) {
     <div>
       {state === "loading" && <Spinner label="악보 렌더링 중…" />}
       {state === "error" && <ErrorBox error={err} />}
-      <div ref={ref} data-testid="score-preview" data-state={state} className="overflow-x-auto rounded-lg bg-white p-2 text-black" style={{ display: state === "ready" ? "block" : "none" }} />
+      <div ref={ref} data-testid="score-preview" data-state={state} className="overflow-x-auto rounded-lg bg-white p-2 text-black" 
+        // keep the container laid out while OSMD measures its width (display:none renders an empty score)
+        style={state === "ready" ? undefined : { height: 0, overflow: "hidden", padding: 0 }} />
     </div>
   );
 }

@@ -530,6 +530,10 @@ export interface components {
              * @default 0
              */
             seed: number;
+            /** Plan Override */
+            plan_override?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** ArtifactOut */
         ArtifactOut: {

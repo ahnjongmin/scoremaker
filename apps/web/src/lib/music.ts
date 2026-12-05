@@ -72,8 +72,11 @@ export const STEP_LABELS: Record<string, { title: string; desc: string }> = {
   beats: { title: "비트 · 템포", desc: "템포 맵, 다운비트, 박자표" },
   key_chord: { title: "조성 · 코드", desc: "조성과 코드 진행 추정" },
   transcribe: { title: "채보", desc: "멜로디 · 베이스 · 화성 음표 추출" },
-  arrange: { title: "편곡", desc: "편성에 맞춘 성부 배분" },
-  validate: { title: "검증", desc: "음역 · 연주 가능성 검사" },
+  arrange: { title: "편곡", desc: "편성에 맞춘 성부 배분 · 후보 비교" },
+  validate: { title: "검증", desc: "음역 · 연주 가능성 검사 · 자동 수정" },
+  // Phase 3 arrangement engine
+  load_analysis: { title: "분석 결과 불러오기", desc: "Musical IR → 마디 격자 정렬" },
+  plan: { title: "편곡 계획", desc: "구간별 역할 · 스타일 결정 (규칙 기반)" },
   export: { title: "내보내기", desc: "MusicXML · MIDI 생성" },
   // Phase 2 analysis pipeline
   rhythm: { title: "리듬", desc: "템포 · 비트 · 다운비트 · 박자표" },
@@ -137,7 +140,7 @@ export const MODE_INFO = {
   rearrangement: {
     title: "AI 재편곡",
     sub: "AI Re-arrangement",
-    desc: "원곡의 정체성을 유지하면서 새로운 보이싱, 대선율, 반주 패턴을 생성합니다.",
+    desc: "원곡의 정체성을 유지하면서 새로운 보이싱, 대선율, 반주 패턴을 생성합니다. (현재 버전: 규칙 기반 계획, LLM 미사용)",
   },
 } as const;
 

@@ -1560,12 +1560,24 @@
             "minimum": 0.0,
             "title": "Seed",
             "default": 0
+          },
+          "plan_override": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Override"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "ArrangementSettings",
-        "description": "docs/API_SPEC.md \u00a73.4 (D-006: no LLM / natural-language constraints)."
+        "description": "docs/API_SPEC.md §3.4 (D-006: no LLM / natural-language constraints)."
       },
       "ArtifactOut": {
         "properties": {

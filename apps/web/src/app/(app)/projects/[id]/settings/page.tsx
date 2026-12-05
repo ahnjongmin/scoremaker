@@ -23,6 +23,7 @@ const DEFAULTS: Required<ArrangementSettings> = {
   tempo: { preserve: true, target_bpm: null },
   constraints: [],
   seed: 0,
+  plan_override: null,
 };
 
 export default function SettingsPage() {
@@ -91,6 +92,7 @@ export default function SettingsPage() {
           NO_ENSEMBLE: "먼저 악기 구성을 저장하세요.",
           JOB_ACTIVE: "이미 처리 중인 작업이 있습니다.",
           MOCK_NOT_ALLOWED: "운영 환경에서는 테스트 파이프라인을 실행할 수 없습니다.",
+          NO_ANALYSIS: "편곡은 음악 분석 결과로 만듭니다. 먼저 ‘분석’ 단계에서 음원 분석을 실행하세요.",
           INVALID_CONSTRAINT: "제약 조건이 현재 편성에 없는 악기를 가리킵니다. 확인해 주세요.",
         };
         setError(new Error(msg[e.code] ?? e.detail));
@@ -105,6 +107,13 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
+      {s.plan_override && (
+        <div role="note" data-testid="plan-override-note" className="flex flex-wrap items-center gap-3 rounded-lg border border-accent-400/40 bg-accent-400/5 px-4 py-3 text-sm">
+          <Info className="size-4 shrink-0 text-accent-400" />
+          <p className="flex-1">결과 화면에서 수정한 역할 배분이 저장되어 있어, 다시 편곡할 때 자동 계획 대신 사용됩니다. 모드·스타일만 바꾸고 역할은 자동으로 정하려면 해제하세요.</p>
+          <Button variant="secondary" size="sm" onClick={() => set("plan_override", null)}>수정한 역할 배분 해제</Button>
+        </div>
+      )}
       <Card>
         <CardHeader title="편곡 모드" sub="두 모드는 같은 분석 결과를 사용하지만 편곡 정책이 다릅니다." />
         <div className="grid gap-3 p-5 md:grid-cols-3" role="radiogroup" aria-label="편곡 모드">

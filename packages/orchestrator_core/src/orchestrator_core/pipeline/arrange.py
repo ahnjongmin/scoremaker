@@ -272,8 +272,9 @@ class ArrangementPipeline:
                         "member_id": p.member_id,
                         "roles_by_section": p.roles_by_section,
                         "notes": len(p.notes),
+                        "is_keyboard": res.specs[i].is_keyboard,
                     }
-                    for p in best.score.parts
+                    for i, p in enumerate(best.score.parts)
                 ],
                 "plan": best.plan.model_dump(mode="json", by_alias=True),
                 "plan_override_ignored": override_note,
