@@ -282,9 +282,13 @@ def analyze(
             plan.append(("bass", "bass", "crepe", {"fmin": 33.0, "fmax": 500.0}))
         plan.append(("harmony", "other", "basic_pitch", {}))
     else:
-        # ensemble / unknown / separation failed: transcribe the full mix (separation artefacts hurt here)
+        # ensemble / unknown / separation failed: transcribe the full mix (separation artefacts hurt here).
+        # Solo piano (user hint): the piano model is primary (eval: note F1 0.98 vs 0.70 on MAESTRO) — but only on
+        # the hint: on other timbres it misses most notes (0.11 on string quartets), so it is never chosen blindly.
+        if input_class == "solo_piano":
+            plan.append(("harmony", "mix", "piano_transcription", {}))
         plan.append(("harmony", "mix", "basic_pitch", {}))
-        if opt.piano_model or input_class == "solo_piano":
+        if opt.piano_model and input_class != "solo_piano":
             plan.append(("harmony", "mix", "piano_transcription", {}))
     sources_audio: dict[str, np.ndarray] = {"mix": mix_mono_sr}
     for k, v in stems.items():

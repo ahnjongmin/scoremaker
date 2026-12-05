@@ -74,6 +74,8 @@
 
 ## 4. 입력 유형별 라우팅
 
+> **Phase 2 구현 라우팅 (평가 결과 반영, D-009)**: 보컬곡 → 멜로디 = CREPE tiny @보컬 스템, 화성 = Basic Pitch @other 스템, 베이스 = Basic Pitch @믹스의 C4 미만 최저음 라인. 합주/기악·분리 실패 → Basic Pitch @믹스(+파생 멜로디 skyline·베이스 최저음 층). 사용자가 "피아노 독주"를 선택하면 피아노 전용 모델이 주 모델. 아래 표는 원래 목표 설계.
+
 ```
 input_class = classify(mix, quick_stems?)
 
@@ -165,6 +167,8 @@ symbolic(MIDI/XML)→ parse → (MIDI면) 양자화/철자 추정 → 트랙 역
 3. 교정 데이터(동의 시)는 confidence 보정과 모델 개선에 활용.
 
 ## 8. 처리 비용 & GPU 요구사항 (추정, Phase 2에서 실측 갱신)
+
+> **Phase 2 실측 (2026-12-05, 4 vCPU Xeon 2.3 GHz, CPU 전용, 4분 곡, 운영 설정)**: 전체 **106초**(RTF 0.44) — 분리 73초, 채보 25초(CREPE tiny + Basic Pitch), 리듬·화성·구조·IR 6초. 최대 메모리 약 2.0 GB. 아래 추정표(8 vCPU 4–10분)보다 빠른 것은 CREPE tiny 채택·htdemucs(비 ft) 사용·Basic Pitch ONNX 덕분. 상세·비용 계산: [EVAL_REPORT_PHASE2 §5](EVAL_REPORT_PHASE2.md).
 
 4분(240초) 스테레오 곡 기준:
 

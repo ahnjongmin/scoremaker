@@ -1,0 +1,770 @@
+{
+ "datasets": {
+  "guitarset": {
+   "n": 6,
+   "real": true,
+   "duration_s_total": 161.6,
+   "pipeline_runtime_s_total": 61.9,
+   "rtf": 0.383,
+   "errors": [],
+   "input_class": {
+    "small_ensemble": 6
+   },
+   "metrics": {
+    "chords": {
+     "root": 0.539,
+     "majmin": 0.528,
+     "sevenths": 0.372,
+     "mirex": 0.555,
+     "confidence_mean": 0.764
+    },
+    "key": {
+     "weighted": 0.883,
+     "exact": 0.833,
+     "confidence": 0.992
+    },
+    "tempo": {
+     "acc1": 0.333,
+     "acc2": 0.5,
+     "confidence": 0.202
+    },
+    "beats": {
+     "beat_f": 0.418,
+     "downbeat_f": 0.257
+    },
+    "meter": {
+     "correct": 0.667,
+     "confidence": 0.536
+    },
+    "transcription": {
+     "all_notes": {
+      "pipeline (IR, all parts)": {
+       "precision": 0.678,
+       "recall": 0.876,
+       "f1": 0.76,
+       "onset_f1": 0.805,
+       "pitch_accuracy": 0.945,
+       "f1_with_offset": 0.474,
+       "f1_octave_folded": 0.77,
+       "n": 6
+      },
+      "basic_pitch@mix": {
+       "precision": 0.687,
+       "recall": 0.87,
+       "f1": 0.765,
+       "onset_f1": 0.81,
+       "pitch_accuracy": 0.944,
+       "f1_with_offset": 0.485,
+       "f1_octave_folded": 0.775,
+       "n": 6
+      },
+      "piano_transcription@mix": {
+       "precision": 0.809,
+       "recall": 0.616,
+       "f1": 0.692,
+       "onset_f1": 0.743,
+       "pitch_accuracy": 0.928,
+       "f1_with_offset": 0.375,
+       "f1_octave_folded": 0.703,
+       "n": 6
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "basic_pitch@mix": 0.012,
+    "piano_transcription@mix": 0.927,
+    "separation": 0.337
+   }
+  },
+  "maestro": {
+   "n": 6,
+   "real": true,
+   "duration_s_total": 180.0,
+   "pipeline_runtime_s_total": 123.4,
+   "rtf": 0.686,
+   "errors": [],
+   "input_class": {
+    "small_ensemble": 6
+   },
+   "metrics": {
+    "transcription": {
+     "all_notes": {
+      "pipeline (IR, all parts)": {
+       "precision": 0.604,
+       "recall": 0.84,
+       "f1": 0.687,
+       "onset_f1": 0.752,
+       "pitch_accuracy": 0.915,
+       "f1_with_offset": 0.199,
+       "f1_octave_folded": 0.706,
+       "n": 6
+      },
+      "basic_pitch@mix": {
+       "precision": 0.617,
+       "recall": 0.847,
+       "f1": 0.698,
+       "onset_f1": 0.757,
+       "pitch_accuracy": 0.924,
+       "f1_with_offset": 0.194,
+       "f1_octave_folded": 0.717,
+       "n": 6
+      },
+      "piano_transcription@mix": {
+       "precision": 0.988,
+       "recall": 0.963,
+       "f1": 0.975,
+       "onset_f1": 0.979,
+       "pitch_accuracy": 0.996,
+       "f1_with_offset": 0.378,
+       "f1_octave_folded": 0.977,
+       "n": 6
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "basic_pitch@mix": 0.009,
+    "piano_transcription@mix": 0.3,
+    "separation": 0.346
+   }
+  },
+  "synth_chorale": {
+   "n": 4,
+   "real": false,
+   "duration_s_total": 159.2,
+   "pipeline_runtime_s_total": 218.7,
+   "rtf": 1.374,
+   "errors": [],
+   "input_class": {
+    "small_ensemble": 4
+   },
+   "metrics": {
+    "key": {
+     "weighted": 1.0,
+     "exact": 1.0,
+     "confidence": 0.818
+    },
+    "tempo": {
+     "acc1": 0.25,
+     "acc2": 0.5,
+     "confidence": 0.055
+    },
+    "beats": {
+     "beat_f": 0.088,
+     "downbeat_f": 0.022
+    },
+    "meter": {
+     "correct": 0.5,
+     "confidence": 0.625
+    },
+    "transcription": {
+     "all_notes": {
+      "pipeline (IR, all parts)": {
+       "precision": 0.331,
+       "recall": 0.635,
+       "f1": 0.434,
+       "onset_f1": 0.464,
+       "pitch_accuracy": 0.936,
+       "f1_with_offset": 0.168,
+       "f1_octave_folded": 0.44,
+       "n": 4
+      },
+      "basic_pitch@mix": {
+       "precision": 0.338,
+       "recall": 0.637,
+       "f1": 0.44,
+       "onset_f1": 0.469,
+       "pitch_accuracy": 0.938,
+       "f1_with_offset": 0.172,
+       "f1_octave_folded": 0.446,
+       "n": 4
+      },
+      "piano_transcription@mix": {
+       "precision": 0.958,
+       "recall": 0.059,
+       "f1": 0.11,
+       "onset_f1": 0.113,
+       "pitch_accuracy": 0.977,
+       "f1_with_offset": 0.069,
+       "f1_octave_folded": 0.113,
+       "n": 4
+      }
+     },
+     "bass": {
+      "pipeline (bass layer)": {
+       "precision": 0.348,
+       "recall": 0.38,
+       "f1": 0.363,
+       "onset_f1": 0.398,
+       "pitch_accuracy": 0.906,
+       "f1_with_offset": 0.121,
+       "f1_octave_folded": 0.363,
+       "n": 4
+      },
+      "basic_pitch@bass (lowest)": {
+       "precision": 0.024,
+       "recall": 0.065,
+       "f1": 0.035,
+       "onset_f1": 0.144,
+       "pitch_accuracy": 0.223,
+       "f1_with_offset": 0.004,
+       "f1_octave_folded": 0.04,
+       "n": 4
+      },
+      "crepe@bass": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "onset_f1": 0.012,
+       "pitch_accuracy": 0.0,
+       "f1_with_offset": 0.0,
+       "f1_octave_folded": 0.0,
+       "n": 4
+      },
+      "pyin@bass": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "onset_f1": 0.0,
+       "pitch_accuracy": 0.0,
+       "f1_with_offset": 0.0,
+       "f1_octave_folded": 0.0,
+       "n": 4
+      },
+      "basic_pitch@mix (lowest)": {
+       "precision": 0.295,
+       "recall": 0.38,
+       "f1": 0.332,
+       "onset_f1": 0.353,
+       "pitch_accuracy": 0.94,
+       "f1_with_offset": 0.128,
+       "f1_octave_folded": 0.332,
+       "n": 4
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "basic_pitch@mix": 0.01,
+    "piano_transcription@mix": 0.382,
+    "basic_pitch@bass": 0.011,
+    "crepe@bass": 0.096,
+    "pyin@bass": 0.044,
+    "separation": 0.575
+   }
+  },
+  "synth_pop": {
+   "n": 8,
+   "real": false,
+   "duration_s_total": 779.9,
+   "pipeline_runtime_s_total": 413.3,
+   "rtf": 0.53,
+   "errors": [],
+   "input_class": {
+    "vocal_with_accomp": 5,
+    "instrumental_with_accomp": 2,
+    "small_ensemble": 1
+   },
+   "metrics": {
+    "chords": {
+     "root": 0.981,
+     "majmin": 0.981,
+     "sevenths": 0.908,
+     "mirex": 0.982,
+     "confidence_mean": 0.956
+    },
+    "key": {
+     "weighted": 1.0,
+     "exact": 1.0,
+     "confidence": 0.89
+    },
+    "tempo": {
+     "acc1": 1.0,
+     "acc2": 1.0,
+     "confidence": 0.459
+    },
+    "beats": {
+     "beat_f": 0.98,
+     "downbeat_f": 0.969
+    },
+    "meter": {
+     "correct": 1.0,
+     "confidence": 1.0
+    },
+    "sections": {
+     "boundary_f@3s": 0.479,
+     "boundary_p": 0.448,
+     "boundary_r": 0.525,
+     "pairwise_f": 0.683
+    },
+    "transcription": {
+     "all_notes": {
+      "pipeline (IR, all parts)": {
+       "precision": 0.484,
+       "recall": 0.8,
+       "f1": 0.602,
+       "onset_f1": 0.712,
+       "pitch_accuracy": 0.845,
+       "f1_with_offset": 0.414,
+       "f1_octave_folded": 0.648,
+       "n": 8
+      },
+      "basic_pitch@mix": {
+       "precision": 0.516,
+       "recall": 0.781,
+       "f1": 0.62,
+       "onset_f1": 0.718,
+       "pitch_accuracy": 0.862,
+       "f1_with_offset": 0.348,
+       "f1_octave_folded": 0.671,
+       "n": 8
+      },
+      "basic_pitch@stems(union)": {
+       "precision": 0.381,
+       "recall": 0.829,
+       "f1": 0.519,
+       "onset_f1": 0.594,
+       "pitch_accuracy": 0.875,
+       "f1_with_offset": 0.356,
+       "f1_octave_folded": 0.553,
+       "n": 8
+      }
+     },
+     "melody": {
+      "pipeline (melody layer)": {
+       "precision": 0.131,
+       "recall": 0.211,
+       "f1": 0.15,
+       "onset_f1": 0.249,
+       "pitch_accuracy": 0.633,
+       "f1_with_offset": 0.075,
+       "f1_octave_folded": 0.168,
+       "n": 8
+      },
+      "crepe@vocals": {
+       "precision": 0.059,
+       "recall": 0.051,
+       "f1": 0.052,
+       "onset_f1": 0.094,
+       "pitch_accuracy": 0.611,
+       "f1_with_offset": 0.004,
+       "f1_octave_folded": 0.063,
+       "n": 8
+      },
+      "pyin@vocals": {
+       "precision": 0.065,
+       "recall": 0.028,
+       "f1": 0.038,
+       "onset_f1": 0.055,
+       "pitch_accuracy": 0.585,
+       "f1_with_offset": 0.002,
+       "f1_octave_folded": 0.04,
+       "n": 8
+      },
+      "basic_pitch@vocals (skyline)": {
+       "precision": 0.075,
+       "recall": 0.188,
+       "f1": 0.106,
+       "onset_f1": 0.179,
+       "pitch_accuracy": 0.615,
+       "f1_with_offset": 0.013,
+       "f1_octave_folded": 0.133,
+       "n": 8
+      },
+      "crepe@other": {
+       "precision": 0.026,
+       "recall": 0.04,
+       "f1": 0.031,
+       "onset_f1": 0.299,
+       "pitch_accuracy": 0.123,
+       "f1_with_offset": 0.009,
+       "f1_octave_folded": 0.113,
+       "n": 8
+      },
+      "pyin@other": {
+       "precision": 0.011,
+       "recall": 0.008,
+       "f1": 0.009,
+       "onset_f1": 0.043,
+       "pitch_accuracy": 0.135,
+       "f1_with_offset": 0.001,
+       "f1_octave_folded": 0.031,
+       "n": 8
+      },
+      "basic_pitch@other (skyline)": {
+       "precision": 0.131,
+       "recall": 0.304,
+       "f1": 0.18,
+       "onset_f1": 0.437,
+       "pitch_accuracy": 0.379,
+       "f1_with_offset": 0.096,
+       "f1_octave_folded": 0.214,
+       "n": 8
+      }
+     },
+     "bass": {
+      "pipeline (bass layer)": {
+       "precision": 0.419,
+       "recall": 0.812,
+       "f1": 0.552,
+       "onset_f1": 0.652,
+       "pitch_accuracy": 0.847,
+       "f1_with_offset": 0.34,
+       "f1_octave_folded": 0.592,
+       "n": 8
+      },
+      "basic_pitch@bass (lowest)": {
+       "precision": 0.447,
+       "recall": 0.652,
+       "f1": 0.525,
+       "onset_f1": 0.563,
+       "pitch_accuracy": 0.906,
+       "f1_with_offset": 0.218,
+       "f1_octave_folded": 0.539,
+       "n": 8
+      },
+      "crepe@bass": {
+       "precision": 0.45,
+       "recall": 0.24,
+       "f1": 0.27,
+       "onset_f1": 0.283,
+       "pitch_accuracy": 0.912,
+       "f1_with_offset": 0.15,
+       "f1_octave_folded": 0.271,
+       "n": 8
+      },
+      "pyin@bass": {
+       "precision": 0.069,
+       "recall": 0.009,
+       "f1": 0.015,
+       "onset_f1": 0.015,
+       "pitch_accuracy": 0.5,
+       "f1_with_offset": 0.004,
+       "f1_octave_folded": 0.015,
+       "n": 8
+      },
+      "basic_pitch@mix (lowest)": {
+       "precision": 0.42,
+       "recall": 0.813,
+       "f1": 0.553,
+       "onset_f1": 0.652,
+       "pitch_accuracy": 0.849,
+       "f1_with_offset": 0.342,
+       "f1_octave_folded": 0.593,
+       "n": 8
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "basic_pitch@mix": 0.012,
+    "basic_pitch@vocals": 0.011,
+    "basic_pitch@bass": 0.011,
+    "basic_pitch@other": 0.011,
+    "crepe@vocals": 0.078,
+    "pyin@vocals": 0.042,
+    "crepe@other": 0.077,
+    "pyin@other": 0.042,
+    "crepe@bass": 0.075,
+    "pyin@bass": 0.042,
+    "separation": 0.34
+   }
+  },
+  "trios": {
+   "n": 4,
+   "real": true,
+   "duration_s_total": 147.6,
+   "pipeline_runtime_s_total": 133.3,
+   "rtf": 0.903,
+   "errors": [],
+   "input_class": {
+    "small_ensemble": 2,
+    "vocal_with_accomp": 2
+   },
+   "metrics": {
+    "transcription": {
+     "all_notes": {
+      "pipeline (IR, all parts)": {
+       "precision": 0.54,
+       "recall": 0.703,
+       "f1": 0.607,
+       "onset_f1": 0.719,
+       "pitch_accuracy": 0.845,
+       "f1_with_offset": 0.231,
+       "f1_octave_folded": 0.653,
+       "n": 4
+      },
+      "basic_pitch@mix": {
+       "precision": 0.597,
+       "recall": 0.685,
+       "f1": 0.634,
+       "onset_f1": 0.736,
+       "pitch_accuracy": 0.862,
+       "f1_with_offset": 0.227,
+       "f1_octave_folded": 0.671,
+       "n": 4
+      },
+      "piano_transcription@mix": {
+       "precision": 0.791,
+       "recall": 0.781,
+       "f1": 0.783,
+       "onset_f1": 0.844,
+       "pitch_accuracy": 0.927,
+       "f1_with_offset": 0.426,
+       "f1_octave_folded": 0.805,
+       "n": 4
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "basic_pitch@mix": 0.013,
+    "piano_transcription@mix": 0.417,
+    "separation": 0.511
+   }
+  },
+  "vocadito_mix": {
+   "n": 10,
+   "real": false,
+   "duration_s_total": 203.1,
+   "pipeline_runtime_s_total": 126.4,
+   "rtf": 0.622,
+   "errors": [],
+   "input_class": {
+    "vocal_with_accomp": 10
+   },
+   "metrics": {
+    "transcription": {
+     "melody": {
+      "pipeline (melody layer)": {
+       "precision": 0.477,
+       "recall": 0.541,
+       "f1": 0.504,
+       "onset_f1": 0.696,
+       "pitch_accuracy": 0.72,
+       "f1_with_offset": 0.371,
+       "f1_octave_folded": 0.506,
+       "n": 10
+      },
+      "crepe@vocals": {
+       "precision": 0.473,
+       "recall": 0.54,
+       "f1": 0.501,
+       "onset_f1": 0.693,
+       "pitch_accuracy": 0.72,
+       "f1_with_offset": 0.375,
+       "f1_octave_folded": 0.503,
+       "n": 10
+      },
+      "pyin@vocals": {
+       "precision": 0.382,
+       "recall": 0.313,
+       "f1": 0.338,
+       "onset_f1": 0.413,
+       "pitch_accuracy": 0.818,
+       "f1_with_offset": 0.278,
+       "f1_octave_folded": 0.338,
+       "n": 10
+      },
+      "crepe-full@vocals": {
+       "precision": 0.464,
+       "recall": 0.55,
+       "f1": 0.5,
+       "onset_f1": 0.681,
+       "pitch_accuracy": 0.727,
+       "f1_with_offset": 0.353,
+       "f1_octave_folded": 0.5,
+       "n": 10
+      },
+      "basic_pitch@vocals (skyline)": {
+       "precision": 0.373,
+       "recall": 0.549,
+       "f1": 0.442,
+       "onset_f1": 0.613,
+       "pitch_accuracy": 0.719,
+       "f1_with_offset": 0.229,
+       "f1_octave_folded": 0.477,
+       "n": 10
+      },
+      "crepe@mix": {
+       "precision": 0.203,
+       "recall": 0.22,
+       "f1": 0.208,
+       "onset_f1": 0.375,
+       "pitch_accuracy": 0.537,
+       "f1_with_offset": 0.105,
+       "f1_octave_folded": 0.216,
+       "n": 10
+      },
+      "pyin@mix": {
+       "precision": 0.044,
+       "recall": 0.012,
+       "f1": 0.018,
+       "onset_f1": 0.034,
+       "pitch_accuracy": 0.375,
+       "f1_with_offset": 0.009,
+       "f1_octave_folded": 0.019,
+       "n": 10
+      },
+      "crepe-full@mix": {
+       "precision": 0.22,
+       "recall": 0.239,
+       "f1": 0.225,
+       "onset_f1": 0.389,
+       "pitch_accuracy": 0.571,
+       "f1_with_offset": 0.122,
+       "f1_octave_folded": 0.234,
+       "n": 10
+      },
+      "basic_pitch@mix (skyline)": {
+       "precision": 0.129,
+       "recall": 0.243,
+       "f1": 0.166,
+       "onset_f1": 0.442,
+       "pitch_accuracy": 0.369,
+       "f1_with_offset": 0.062,
+       "f1_octave_folded": 0.204,
+       "n": 10
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "crepe@vocals": 0.071,
+    "pyin@vocals": 0.037,
+    "crepe@vocals-full": 1.126,
+    "basic_pitch@vocals": 0.011,
+    "crepe@mix": 0.073,
+    "pyin@mix": 0.035,
+    "crepe@mix-full": 1.164,
+    "basic_pitch@mix": 0.011,
+    "separation": 0.368
+   }
+  },
+  "vocadito_solo": {
+   "n": 10,
+   "real": true,
+   "duration_s_total": 203.1,
+   "pipeline_runtime_s_total": 145.6,
+   "rtf": 0.717,
+   "errors": [],
+   "input_class": {
+    "vocal_with_accomp": 10
+   },
+   "metrics": {
+    "transcription": {
+     "melody": {
+      "pipeline (melody layer)": {
+       "precision": 0.488,
+       "recall": 0.565,
+       "f1": 0.521,
+       "onset_f1": 0.713,
+       "pitch_accuracy": 0.725,
+       "f1_with_offset": 0.384,
+       "f1_octave_folded": 0.521,
+       "n": 10
+      },
+      "crepe@vocals": {
+       "precision": 0.483,
+       "recall": 0.553,
+       "f1": 0.513,
+       "onset_f1": 0.708,
+       "pitch_accuracy": 0.722,
+       "f1_with_offset": 0.382,
+       "f1_octave_folded": 0.513,
+       "n": 10
+      },
+      "pyin@vocals": {
+       "precision": 0.376,
+       "recall": 0.3,
+       "f1": 0.328,
+       "onset_f1": 0.392,
+       "pitch_accuracy": 0.827,
+       "f1_with_offset": 0.281,
+       "f1_octave_folded": 0.328,
+       "n": 10
+      },
+      "crepe-full@vocals": {
+       "precision": 0.499,
+       "recall": 0.582,
+       "f1": 0.535,
+       "onset_f1": 0.722,
+       "pitch_accuracy": 0.733,
+       "f1_with_offset": 0.4,
+       "f1_octave_folded": 0.535,
+       "n": 10
+      },
+      "basic_pitch@vocals (skyline)": {
+       "precision": 0.369,
+       "recall": 0.551,
+       "f1": 0.439,
+       "onset_f1": 0.603,
+       "pitch_accuracy": 0.728,
+       "f1_with_offset": 0.227,
+       "f1_octave_folded": 0.477,
+       "n": 10
+      },
+      "crepe@mix": {
+       "precision": 0.479,
+       "recall": 0.559,
+       "f1": 0.513,
+       "onset_f1": 0.706,
+       "pitch_accuracy": 0.723,
+       "f1_with_offset": 0.375,
+       "f1_octave_folded": 0.513,
+       "n": 10
+      },
+      "pyin@mix": {
+       "precision": 0.377,
+       "recall": 0.297,
+       "f1": 0.326,
+       "onset_f1": 0.39,
+       "pitch_accuracy": 0.83,
+       "f1_with_offset": 0.277,
+       "f1_octave_folded": 0.326,
+       "n": 10
+      },
+      "crepe-full@mix": {
+       "precision": 0.494,
+       "recall": 0.577,
+       "f1": 0.53,
+       "onset_f1": 0.731,
+       "pitch_accuracy": 0.72,
+       "f1_with_offset": 0.391,
+       "f1_octave_folded": 0.53,
+       "n": 10
+      },
+      "basic_pitch@mix (skyline)": {
+       "precision": 0.378,
+       "recall": 0.556,
+       "f1": 0.446,
+       "onset_f1": 0.605,
+       "pitch_accuracy": 0.738,
+       "f1_with_offset": 0.242,
+       "f1_octave_folded": 0.483,
+       "n": 10
+      }
+     }
+    }
+   },
+   "model_rtf": {
+    "crepe@vocals": 0.082,
+    "pyin@vocals": 0.039,
+    "crepe@vocals-full": 1.131,
+    "basic_pitch@vocals": 0.009,
+    "crepe@mix": 0.072,
+    "pyin@mix": 0.038,
+    "crepe@mix-full": 1.108,
+    "basic_pitch@mix": 0.009,
+    "separation": 0.59
+   }
+  }
+ },
+ "overall": {
+  "items": 48,
+  "audio_s": 1834.4,
+  "pipeline_runtime_s": 1222.8,
+  "rtf": 0.667
+ }
+}

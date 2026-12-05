@@ -90,7 +90,8 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         rt: dict[str, list[float]] = defaultdict(list)
         for i in items:
             for k, v in (i.get("model_runtime_s") or {}).items():
-                rt[k.split(":")[0]].append(v / max(i["duration_s"], 1e-9))
+                name = k.split(":")[0] + ("-full" if "model=full" in k else "")
+                rt[name].append(v / max(i["duration_s"], 1e-9))
             rt["separation"].append(i.get("separation_s", 0) / max(i["duration_s"], 1e-9))
         agg["model_rtf"] = {k: _mean(v) for k, v in rt.items()}
         out["datasets"][ds] = agg
