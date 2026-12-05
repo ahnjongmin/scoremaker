@@ -3,7 +3,7 @@
 # Serves only the "analysis" Celery queue. CPU only — no GPU or paid service is required.
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv UV_CACHE_DIR=/root/.cache/uv \
     PATH=/opt/venv/bin:$PATH \
     TORCH_HOME=/opt/models/torch HOME=/opt/models/home \
     OMP_NUM_THREADS=4
@@ -36,6 +36,7 @@ RUN useradd --system --uid 10001 app && mkdir -p /data/storage /data/analysis-tm
     && chown app /data/storage /data/analysis-tmp
 USER app
 WORKDIR /srv/apps/api
-ENV STORAGE_DIR=/data/storage ANALYSIS_WORKDIR=/data/analysis-tmp
+# librosa's numba JIT cache must be writable by the unprivileged user (site-packages is root-owned)
+ENV STORAGE_DIR=/data/storage ANALYSIS_WORKDIR=/data/analysis-tmp NUMBA_CACHE_DIR=/tmp/numba-cache
 # one analysis at a time per container: separation alone uses all cores and ~2-3 GB RAM
 CMD ["celery", "-A", "app.worker.celery_app", "worker", "-Q", "analysis", "-c", "1", "--loglevel=info"]

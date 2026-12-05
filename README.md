@@ -15,7 +15,7 @@ docker compose up --build
 
 → http://localhost:3000 (API 문서: http://localhost:8000/api/v1/docs)
 
-구성: `postgres` · `redis` · `migrate`(alembic upgrade head, 1회 실행) · `api`(FastAPI) · `worker`(Celery, 편곡 큐 `pipeline`) · `worker-ml`(Celery, 분석 큐 `analysis`; torch CPU·Demucs 등과 모델 가중치 내장, 이미지 약 2.5 GB, 첫 빌드 10분+) · `web`(Next.js standalone). 분석 없이 가볍게 띄우려면 `docker compose up --build --scale worker-ml=0` (분석 작업은 대기 상태로 남음). 업로드/결과 파일은 `storage` 볼륨에 저장됩니다. 전부 지우려면 `docker compose down -v`.
+구성: `postgres` · `redis` · `migrate`(alembic upgrade head, 1회 실행) · `api`(FastAPI) · `worker`(Celery, 편곡 큐 `pipeline`) · `worker-ml`(Celery, 분석 큐 `analysis`; torch CPU·Demucs 등과 모델 가중치 내장, 이미지 약 3.9 GB(비압축), 첫 빌드 10분+) · `web`(Next.js standalone). 분석 없이 가볍게 띄우려면 `docker compose up --build --scale worker-ml=0` (분석 작업은 대기 상태로 남음). 업로드/결과 파일은 `storage` 볼륨에 저장됩니다. 전부 지우려면 `docker compose down -v`.
 
 ## 로컬 개발 실행 (Docker 없이)
 

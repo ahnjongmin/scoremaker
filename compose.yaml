@@ -59,7 +59,7 @@ services:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
 
-  # Phase 2 audio analysis (torch CPU, demucs, basic-pitch, ...). Large image (~2.5 GB) with model weights baked in.
+  # Phase 2 audio analysis (torch CPU, demucs, basic-pitch, ...). Large image (~3.9 GB) with model weights baked in.
   # Skip it with `docker compose up --scale worker-ml=0`; analysis jobs then stay queued.
   worker-ml:
     build: { context: ., dockerfile: infra/docker/Dockerfile.worker-ml }
