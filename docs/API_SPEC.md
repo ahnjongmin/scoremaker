@@ -103,6 +103,26 @@
 
 ### 3.2 분석
 
+> **Phase 2 구현 현황 (실제 동작하는 엔드포인트).** 아래 "목표 설계"의 분석 버전/교정(edits) API는 Phase 4(교정 루프)에서 구현한다. Phase 2에서는 프로젝트 단위 분석 작업만 제공한다.
+>
+> | 메서드 | 경로 | 설명 |
+> |---|---|---|
+> | POST | `/api/v1/projects/{id}/analyses` | 현재 원본 오디오에 대한 분석 작업 생성 → `202` + Job(`type="analysis"`, `execution_mode="production"`, 단계: preprocess·separate·transcribe·rhythm·harmony·structure·build_ir) |
+> | GET | `/api/v1/projects/{id}/analyses` | 분석 작업 목록(최신순) |
+> | GET | `/api/v1/projects/{id}/analysis` | 현재 원본에 대한 최신 **성공** 분석(Job + `result` 요약 + 산출물 목록). 없으면 `404 NO_ANALYSIS` |
+>
+> 요청 본문(모두 선택, 알 수 없는 필드는 422): `{"separate": true, "compare_models": false, "input_class_hint": null}`
+> — `input_class_hint`: `vocal_with_accomp | instrumental_with_accomp | small_ensemble | solo_piano`(자동 분류 대신 사용자 지정).
+>
+> 오류: `503 ANALYSIS_DISABLED`(서버 `ANALYSIS_PROFILE=disabled`), `409 NO_SOURCE`, `422 UNSUPPORTED_INPUT`(MIDI/MusicXML은 분석 불필요), `409 JOB_ACTIVE`, `503 QUEUE_UNAVAILABLE`.
+> 작업 실패 시 Job의 `error_code`: `DURATION_TOO_SHORT`, `SILENT_AUDIO`, `CORRUPT_FILE`, `NO_AUDIO_STREAM`, `TRANSCRIPTION_FAILED`(모든 채보 모델 실패), `MODEL_LOAD_FAILED`, `FFMPEG_MISSING`, `ML_UNAVAILABLE`, `SOURCE_MISSING`, `ANALYSIS_ERROR`(내부 오류). 선택 단계 실패(예: 분리 실패)는 작업을 실패시키지 않고 `result.errors[]`와 IR `provenance.adapters[].degraded`에 기록된다.
+>
+> 산출물(`artifacts[].kind`): `ir`(analysis.ir.json, Musical IR v1), `analysis_json`(analysis-summary.json), `stem`(stem-{vocals,drums,bass,other}.flac), `transcription_midi`(모델별 채보 MIDI). 다운로드는 기존 `GET /artifacts/{id}/download`.
+> `result`(요약)는 BPM·키·박자·코드·구간·리듬 기술자 각각의 `confidence`와 대안 후보, 모델별 채보 통계, 모델 간 일치도 행렬, 단계별 소요시간, `confidence_calibrated: false`를 포함한다.
+
+#### 목표 설계 (Phase 4 이후)
+
+
 **POST `/assets/{aid}/analyses`**
 
 ```json

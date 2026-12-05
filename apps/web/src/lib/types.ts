@@ -57,3 +57,113 @@ export interface ResolvedMember {
   max_simultaneous: number;
   techniques: string[];
 }
+
+// ---------------------------------------------------------------- Phase 2 analysis (job.result / IR JSON)
+export type Alt = [string, number];
+
+export interface TranscriptionStats {
+  note_count: number;
+  polyphony_mean: number;
+  polyphony_max: number;
+  polyphony_hist?: Record<string, number>;
+  pitch_min: number | null;
+  pitch_max: number | null;
+  confidence_mean: number | null;
+}
+
+export interface TranscriptionResult {
+  model: string;
+  model_version: string;
+  kind: "polyphonic" | "monophonic";
+  stem: string;
+  runtime_s: number;
+  params: Record<string, unknown> & { role?: string };
+  stats: TranscriptionStats;
+}
+
+export interface AnalysisError {
+  step: string;
+  code: string;
+  message: string;
+  fatal: string;
+}
+
+export interface AnalysisSummary {
+  is_test_data: boolean;
+  pipeline: string;
+  input_class: string;
+  duration_s: number;
+  preprocess: {
+    source: { codec: string | null; sample_rate: number; channels: number; bit_rate: number | null; duration_s: number };
+    channel_layout: string;
+    loudness_lufs_in: number | null;
+    normalization_gain_db: number;
+    peak_dbfs: number;
+    clipping_ratio: number;
+    warnings: string[];
+  };
+  separation: {
+    enabled: boolean;
+    model?: string;
+    runtime_s?: number;
+    reconstruction_snr_db?: number;
+    input_class?: string;
+    quality?: Record<string, { energy_share: number; presence: number; leakage: number }>;
+  };
+  analysis: {
+    bpm: number;
+    bpm_confidence: number;
+    bpm_alternatives: [number, number][];
+    time_signature: string;
+    meter_confidence: number;
+    key: string;
+    key_confidence: number;
+    key_alternatives: Alt[];
+    chord_summary: { count: number; unique: string[]; confidence_mean: number | null };
+    rhythm: Record<string, unknown>;
+  };
+  transcription: {
+    primary: Record<string, string>;
+    results: TranscriptionResult[];
+    comparison: Record<string, Record<string, Record<string, number>>>;
+    ir_note_count: number;
+    low_confidence_notes: number;
+  };
+  confidence_calibrated: boolean;
+  errors: AnalysisError[];
+  ir_content_hash: string;
+}
+
+export interface IRNote {
+  id: string;
+  pitch: { midi: number; cents: number };
+  start_s: number;
+  duration_s: number;
+  velocity: number;
+  role: string | null;
+  confidence: number;
+  chord_tone: string | null;
+  flags: string[];
+}
+
+export interface IRDocument {
+  schema_version: string;
+  stage: string;
+  provenance: {
+    pipeline_version: string;
+    input_class: string | null;
+    adapters: { name: string; version: string; step: string; duration_ms: number | null; degraded: boolean; error: string | null }[];
+    sources: { role: string; stem: string | null; artifact_key: string | null; quality: Record<string, number> | null }[];
+  };
+  global: {
+    duration_s: number;
+    tempo_map: { time_s: number; bpm: number; confidence: number }[];
+    beat_grid: { time_s: number; is_downbeat: boolean; confidence: number }[];
+    time_signatures: { numerator: number; denominator: number; confidence: number }[];
+    key_map: { tonic: string; mode: string; confidence: number; alternatives: Alt[] }[];
+    sections: { id: string; label: string; function: string; function_confidence: number; start_s: number; end_s: number; confidence: number }[];
+    chords: { id: string; time_s: number; end_s: number; label: string; root: string | null; quality: string; bass: string | null; roman: string | null; confidence: number; alternatives: Alt[] }[];
+  };
+  parts: { id: string; name: string; source_stem: string | null; transcriber: string | null; voices: { role: string | null; events: IRNote[] }[] }[];
+  layers: { kind: string; part_id: string; note_ids: string[]; confidence: number }[];
+}

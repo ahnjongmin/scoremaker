@@ -72,6 +72,52 @@ export const STEP_LABELS: Record<string, { title: string; desc: string }> = {
   arrange: { title: "편곡", desc: "편성에 맞춘 성부 배분" },
   validate: { title: "검증", desc: "음역 · 연주 가능성 검사" },
   export: { title: "내보내기", desc: "MusicXML · MIDI 생성" },
+  // Phase 2 analysis pipeline
+  rhythm: { title: "리듬", desc: "템포 · 비트 · 다운비트 · 박자표" },
+  harmony: { title: "화성", desc: "조성 · 코드 진행" },
+  structure: { title: "구조", desc: "곡 구간(섹션) 분할" },
+  build_ir: { title: "Musical IR 생성", desc: "분석 결과를 IR로 저장 · 원본 연결" },
+};
+
+export const STEM_LABELS: Record<string, string> = {
+  mix: "원본(믹스)",
+  vocals: "보컬",
+  bass: "베이스",
+  drums: "드럼",
+  other: "기타 악기",
+  piano: "피아노",
+  guitar: "기타",
+};
+
+export const INPUT_CLASS_LABELS: Record<string, string> = {
+  vocal_with_accomp: "보컬 + 반주 (팝/보컬곡)",
+  instrumental_with_accomp: "기악 + 리듬 섹션",
+  small_ensemble: "합주곡 / 기악 앙상블",
+  solo_piano: "피아노 독주",
+  unknown: "판별 불가",
+};
+
+export const ANALYSIS_ERROR_LABELS: Record<string, string> = {
+  SILENT_AUDIO: "음원이 무음입니다.",
+  DURATION_TOO_SHORT: "음원이 너무 짧습니다(1초 미만).",
+  DECODE_FAILED: "음원을 디코딩할 수 없습니다. 다른 형식으로 다시 업로드해 주세요.",
+  CORRUPT_FILE: "파일이 손상되었습니다.",
+  NO_AUDIO_STREAM: "오디오 트랙이 없는 파일입니다.",
+  FFMPEG_MISSING: "서버에 오디오 디코더(ffmpeg)가 설치되어 있지 않습니다.",
+  SEPARATION_FAILED: "음원 분리에 실패하여 원본 믹스로만 분석했습니다.",
+  TRANSCRIPTION_FAILED: "채보 모델 실행에 실패했습니다.",
+  ML_UNAVAILABLE: "분석 모델이 설치되지 않은 서버입니다.",
+  MODEL_LOAD_FAILED: "분석 모델을 불러오지 못했습니다.",
+  STRUCTURE_FAILED: "구간 분할에 실패했습니다.",
+  SOURCE_MISSING: "원본 파일을 찾을 수 없습니다.",
+  ANALYSIS_ERROR: "내부 오류로 분석에 실패했습니다.",
+};
+
+export const PREPROCESS_WARNINGS: Record<string, string> = {
+  CLIPPING: "원본에 클리핑(음 깨짐)이 있습니다",
+  STEREO_PHASE_INVERTED: "스테레오 위상 문제가 있어 한쪽 채널로 분석했습니다",
+  LOW_SAMPLE_RATE: "샘플레이트가 낮습니다(22.05 kHz 미만)",
+  LOW_BITRATE: "비트레이트가 낮은 압축 음원입니다(128 kbps 미만)",
 };
 
 export const MODE_INFO = {

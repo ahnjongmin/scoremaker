@@ -37,6 +37,8 @@ export function nextStepHref(p: Project): string {
   if (s.latest_job_status === "succeeded") return `${base}/result`;
   if (s.latest_job_status === "running" || s.latest_job_status === "queued") return `${base}/processing`;
   if (!s.has_source) return `${base}/upload`;
+  const an = s.latest_analysis_status;
+  if (!s.has_analysis || an === "running" || an === "queued") return `${base}/analysis`;
   if (!s.has_ensemble) return `${base}/instruments`;
   return `${base}/settings`;
 }

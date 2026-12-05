@@ -149,3 +149,88 @@ def execute_job(job_id: str) -> None:
 @celery_app.task(name="pipeline.run", bind=True, max_retries=0)
 def run_pipeline_job(self, job_id: str) -> None:  # noqa: ARG001
     execute_job(job_id)
+
+
+# ---------------------------------------------------------------- Phase 2: audio analysis
+def _analyze(*args: Any, **kwargs: Any) -> Any:
+    """Indirection so tests can substitute the (heavy) analysis function."""
+    from orchestrator_core.audio.analyze import analyze
+
+    return analyze(*args, **kwargs)
+
+
+def execute_analysis_job(job_id: str) -> None:
+    import shutil
+    import tempfile
+    from pathlib import Path
+
+    from orchestrator_core.audio.analyze import AnalysisOptions, Cancelled
+    from orchestrator_core.audio.errors import AnalysisError
+
+    from app.models import SourceAsset
+
+    s = get_settings()
+    jid = uuid.UUID(job_id)
+    sm = get_sessionmaker()
+    storage = get_storage()
+    with sm() as db:
+        job = db.get(Job, jid)
+        if job is None or job.status != "queued":
+            log.info("analysis job %s not runnable (%s)", job_id, None if job is None else job.status)
+            return
+        asset = db.get(SourceAsset, job.asset_id) if job.asset_id else None
+        if asset is None or not storage.exists(asset.storage_key):
+            _fail(db, job, "SOURCE_MISSING", "The source file is no longer available")
+            return
+        job.status, job.started_at = "running", _now()
+        db.commit()
+        src_path = storage.path(asset.storage_key)
+        asset_id = str(asset.id)
+        opts = job.settings_snapshot.get("options", {})
+
+    Path(s.analysis_workdir).mkdir(parents=True, exist_ok=True)
+    workdir = Path(tempfile.mkdtemp(prefix=f"an-{job_id[:8]}-", dir=s.analysis_workdir))
+    try:
+        options = AnalysisOptions(
+            separate=bool(opts.get("separate", True)),
+            separation_model=str(opts.get("separation_model", s.analysis_separation_model)),
+            compare_models=bool(opts.get("compare_models", False)),
+            input_class_hint=opts.get("input_class_hint"),
+        )
+        out = _analyze(src_path, workdir, options=options, reporter=DbReporter(jid), asset_id=asset_id)
+        with sm() as db:
+            job = db.get(Job, jid)
+            if job is None or job.status == "cancelled":
+                return
+            for f in out.files:
+                art_id = uuid.uuid4()
+                key = f"projects/{job.project_id}/jobs/{job.id}/{art_id}-{f.filename}"
+                with f.path.open("rb") as fh:
+                    size, digest = storage.save_stream(key, fh)
+                db.add(Artifact(id=art_id, job_id=job.id, project_id=job.project_id, owner_id=job.owner_id,
+                                kind=f.kind, filename=f.filename, media_type=f.media_type, storage_key=key,
+                                size_bytes=size, sha256=digest, execution_mode="production"))  # fmt: skip
+            job.result = out.summary
+            job.status, job.progress, job.finished_at = "succeeded", 100, _now()
+            db.commit()
+    except Cancelled:
+        log.info("analysis job %s cancelled", job_id)
+    except AnalysisError as e:
+        log.warning("analysis job %s failed: %s %s", job_id, e.code, e.message)
+        with sm() as db:
+            job = db.get(Job, jid)
+            if job is not None and job.status == "running":
+                _fail(db, job, e.code, e.message)
+    except Exception:
+        log.exception("analysis job %s crashed", job_id)
+        with sm() as db:
+            job = db.get(Job, jid)
+            if job is not None and job.status == "running":
+                _fail(db, job, "ANALYSIS_ERROR", "Analysis failed due to an internal error")
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+@celery_app.task(name="analysis.run", bind=True, max_retries=0)
+def run_analysis_job(self, job_id: str) -> None:  # noqa: ARG001
+    execute_analysis_job(job_id)

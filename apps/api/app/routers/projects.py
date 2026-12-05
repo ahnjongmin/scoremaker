@@ -19,7 +19,10 @@ router = APIRouter(prefix="/projects", tags=["projects"])
 
 
 def project_out(p: Project) -> ProjectOut:
-    latest: Job | None = p.jobs[-1] if p.jobs else None
+    pipeline_jobs = [j for j in p.jobs if j.type == "pipeline"]
+    analysis_jobs = [j for j in p.jobs if j.type == "analysis"]
+    latest: Job | None = pipeline_jobs[-1] if pipeline_jobs else None
+    latest_an: Job | None = analysis_jobs[-1] if analysis_jobs else None
     src = primary_source(p)
     return ProjectOut(
         id=p.id,
@@ -32,8 +35,11 @@ def project_out(p: Project) -> ProjectOut:
             has_ensemble=bool(p.ensemble_members),
             has_settings=bool(p.arrangements),
             latest_job_status=latest.status if latest else None,
+            has_analysis=any(j.status == "succeeded" for j in analysis_jobs),
+            latest_analysis_status=latest_an.status if latest_an else None,
         ),
         latest_job=JobOut.model_validate(latest) if latest else None,
+        latest_analysis=JobOut.model_validate(latest_an) if latest_an else None,
         source=AssetOut.model_validate(src) if src else None,
         ensemble_size=len(p.ensemble_members),
     )

@@ -13,6 +13,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     SmallInteger,
@@ -40,7 +41,8 @@ ASSET_STATUSES = ("ready", "rejected")
 JOB_STATUSES = ("queued", "running", "succeeded", "failed", "cancelled")
 STEP_STATUSES = ("pending", "running", "succeeded", "failed", "skipped")
 EXEC_MODES = ("production", "mock", "fallback")
-ARTIFACT_KINDS = ("musicxml", "midi", "analysis_json", "pdf", "audio")
+ARTIFACT_KINDS = ("musicxml", "midi", "analysis_json", "pdf", "audio", "stem", "ir", "transcription_midi")
+JOB_TYPES = ("pipeline", "analysis")
 
 
 class User(Base):
@@ -141,7 +143,12 @@ class Arrangement(Base):
 
 class Job(Base):
     __tablename__ = "jobs"
-    __table_args__ = (_enum_check("status", JOB_STATUSES), _enum_check("execution_mode", EXEC_MODES))
+    __table_args__ = (
+        _enum_check("status", JOB_STATUSES),
+        _enum_check("execution_mode", EXEC_MODES),
+        _enum_check("type", JOB_TYPES),
+        Index("ix_jobs_project_type_created", "project_id", "type", "created_at"),
+    )
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     project_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)

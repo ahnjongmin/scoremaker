@@ -148,8 +148,8 @@ export default function UploadPage() {
                 <audio controls preload="none" src={downloadUrl.asset(current!.id)} className="w-full" />
               )}
               <div className="flex justify-end">
-                <Link href={`/projects/${project.id}/instruments`} className="inline-flex h-10 items-center gap-2 rounded-md bg-accent-400 px-4 text-sm font-medium text-ink-950 hover:bg-accent-300">
-                  다음: 악기 구성 <ArrowRight className="size-4" />
+                <Link href={`/projects/${project.id}/analysis`} className="inline-flex h-10 items-center gap-2 rounded-md bg-accent-400 px-4 text-sm font-medium text-ink-950 hover:bg-accent-300" data-testid="go-analysis">
+                  다음: 음악 분석 <ArrowRight className="size-4" />
                 </Link>
               </div>
             </div>

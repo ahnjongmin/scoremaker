@@ -128,6 +128,8 @@ class ProjectProgress(BaseModel):
     has_ensemble: bool
     has_settings: bool
     latest_job_status: str | None
+    has_analysis: bool = False
+    latest_analysis_status: str | None = None
 
 
 class ProjectOut(ORM):
@@ -137,7 +139,8 @@ class ProjectOut(ORM):
     created_at: datetime
     updated_at: datetime
     progress: ProjectProgress
-    latest_job: JobOut | None = None
+    latest_job: JobOut | None = None  # latest arrangement (pipeline) job
+    latest_analysis: JobOut | None = None  # latest audio analysis job
     source: AssetOut | None = None
     ensemble_size: int = 0
 
@@ -247,3 +250,14 @@ class ArrangementOut(ORM):
     settings: dict[str, Any]
     created_at: datetime
     updated_at: datetime
+
+
+# ---------------------------------------------------------------- analysis (Phase 2)
+InputClassHint = Literal["vocal_with_accomp", "instrumental_with_accomp", "small_ensemble", "solo_piano"]
+
+
+class AnalysisIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    separate: bool = True
+    compare_models: bool = False
+    input_class_hint: InputClassHint | None = None

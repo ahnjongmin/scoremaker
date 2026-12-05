@@ -11,7 +11,7 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db import get_sessionmaker
 from app.errors import install_error_handlers
-from app.routers import arrangements, assets, auth, ensembles, instruments, jobs, projects
+from app.routers import analyses, arrangements, assets, auth, ensembles, instruments, jobs, projects
 from app.seed import seed_instruments
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -65,7 +65,8 @@ def create_app() -> FastAPI:
 
     @api.get("/health", tags=["health"])
     def health() -> dict:
-        status = {"status": "ok", "env": s.app_env, "pipeline_profile": s.pipeline_profile, "db": "ok", "queue": "ok"}
+        status = {"status": "ok", "env": s.app_env, "pipeline_profile": s.pipeline_profile,
+                  "analysis_profile": s.analysis_profile, "db": "ok", "queue": "ok"}  # fmt: skip
         try:
             with get_sessionmaker()() as db:
                 db.execute(text("select 1"))
@@ -82,7 +83,7 @@ def create_app() -> FastAPI:
                 status["status"] = "degraded"
         return status
 
-    for r in (auth, projects, assets, instruments, ensembles, arrangements, jobs):
+    for r in (auth, projects, assets, instruments, ensembles, arrangements, analyses, jobs):
         api.include_router(r.router)
     app.include_router(api)
     return app

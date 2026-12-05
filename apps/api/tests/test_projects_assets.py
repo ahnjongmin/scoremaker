@@ -15,6 +15,8 @@ def test_project_crud_and_search(client, auth):
         "has_ensemble": False,
         "has_settings": False,
         "latest_job_status": None,
+        "has_analysis": False,
+        "latest_analysis_status": None,
     }
     r = client.get("/api/v1/projects?q=moon", headers=auth)
     assert r.json()["total"] == 1 and r.json()["items"][0]["title"] == "Moonlight Pop"

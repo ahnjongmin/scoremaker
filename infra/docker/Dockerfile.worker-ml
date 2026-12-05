@@ -1,0 +1,41 @@
+# Audio-analysis worker (Phase 2): the API image's code + the `ml` extra (torch CPU, demucs, basic-pitch,
+# torchcrepe, piano-transcription) + ffmpeg + pre-downloaded model weights, so jobs never download at runtime.
+# Serves only the "analysis" Celery queue. CPU only — no GPU or paid service is required.
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
+    TORCH_HOME=/opt/models/torch HOME=/opt/models/home \
+    OMP_NUM_THREADS=4
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir "uv>=0.11,<0.12"
+WORKDIR /srv
+
+COPY pyproject.toml uv.lock ./
+COPY apps/api/pyproject.toml apps/api/pyproject.toml
+COPY packages/orchestrator_core/pyproject.toml packages/orchestrator_core/pyproject.toml
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-install-workspace --package scoremaker-api --extra ml
+
+COPY packages/orchestrator_core packages/orchestrator_core
+COPY apps/api apps/api
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --package scoremaker-api --extra ml --no-editable
+
+# Model weights baked into the image (htdemucs ~80 MB from dl.fbaipublicfiles.com; piano CRNN ~165 MB from
+# zenodo.org). basic-pitch (ONNX) and torchcrepe ("tiny") weights ship inside their wheels.
+ARG PRELOAD_PIANO=1
+RUN mkdir -p "$TORCH_HOME" "$HOME" \
+    && python -c "from demucs.pretrained import get_model; get_model('htdemucs')" \
+    && if [ "$PRELOAD_PIANO" = "1" ]; then python -c "from piano_transcription_inference import PianoTranscription as P; P(device='cpu')"; fi \
+    && python -c "import basic_pitch, torchcrepe, librosa; print('ml stack ok')" \
+    && chmod -R a+rX /opt/models
+
+RUN useradd --system --uid 10001 app && mkdir -p /data/storage /data/analysis-tmp \
+    && chown app /data/storage /data/analysis-tmp
+USER app
+WORKDIR /srv/apps/api
+ENV STORAGE_DIR=/data/storage ANALYSIS_WORKDIR=/data/analysis-tmp
+# one analysis at a time per container: separation alone uses all cores and ~2-3 GB RAM
+CMD ["celery", "-A", "app.worker.celery_app", "worker", "-Q", "analysis", "-c", "1", "--loglevel=info"]

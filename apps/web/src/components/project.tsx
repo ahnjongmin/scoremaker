@@ -39,6 +39,7 @@ export function ProjectProvider({ id, children }: { id: string; children: ReactN
 
 const STEPS = [
   { slug: "upload", label: "음원 업로드" },
+  { slug: "analysis", label: "음악 분석" },
   { slug: "instruments", label: "악기 구성" },
   { slug: "settings", label: "편곡 설정" },
   { slug: "processing", label: "처리 상태" },
@@ -51,6 +52,7 @@ export function ProjectStepper() {
   const s = project.progress;
   const done: Record<string, boolean> = {
     upload: s.has_source,
+    analysis: Boolean(s.has_analysis),
     instruments: s.has_ensemble,
     settings: s.has_settings,
     processing: s.latest_job_status === "succeeded",

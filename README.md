@@ -2,9 +2,10 @@
 
 음원(또는 MIDI/MusicXML)을 분석해 사용자가 지정한 편성에 맞게 자동 편곡하고, 파트보·총보·MIDI·MusicXML·PDF·렌더링 음원을 생성하는 웹서비스.
 
-**현재 상태: Phase 1 (기반 구조·웹서비스) 완료 — 오너 검토 대기.**
+**현재 상태: Phase 2 (오디오 분석 파이프라인) 완료 — 오너 검토 대기.**
 
-> ⚠️ 현재 분석·편곡은 **MOCK 파이프라인**입니다. 업로드한 음원과 무관한 고정 테스트 악보(C장조 I–vi–IV–V)를 사용자 편성에 맞춰 배치할 뿐이며, UI·API·파일 모두에 `MOCK` / `is_test_data` 표시가 붙습니다. 실제 분석은 Phase 2부터 연결됩니다.
+- **음악 분석 = 실제 모델** (Phase 2): 전처리 → Demucs 음원 분리 → Basic Pitch / CREPE / pYIN / 피아노 채보 → 템포·비트·박자·키·코드·구조 → Musical IR. 모든 값에 신뢰도(보정되지 않은 상대 지표)와 오류/저하(degraded) 기록. 정확도는 [평가 보고서](docs/EVAL_REPORT_PHASE2.md) 참조 — 항목별로 편차가 크며 완벽하지 않습니다.
+- ⚠️ **편곡·악보 생성은 아직 MOCK 파이프라인**입니다(Phase 3 이후 실제 구현). 업로드 음원과 무관한 고정 테스트 악보를 편성에 맞춰 배치하며, UI·API·파일에 `MOCK` / `is_test_data` 표시가 붙습니다.
 
 ## 빠른 실행 (Docker)
 
@@ -14,21 +15,21 @@ docker compose up --build
 
 → http://localhost:3000 (API 문서: http://localhost:8000/api/v1/docs)
 
-구성: `postgres` · `redis` · `migrate`(alembic upgrade head, 1회 실행) · `api`(FastAPI) · `worker`(Celery) · `web`(Next.js standalone). 업로드/결과 파일은 `storage` 볼륨에 저장됩니다. 전부 지우려면 `docker compose down -v`.
+구성: `postgres` · `redis` · `migrate`(alembic upgrade head, 1회 실행) · `api`(FastAPI) · `worker`(Celery, 편곡 큐 `pipeline`) · `worker-ml`(Celery, 분석 큐 `analysis`; torch CPU·Demucs 등과 모델 가중치 내장, 이미지 약 2.5 GB, 첫 빌드 10분+) · `web`(Next.js standalone). 분석 없이 가볍게 띄우려면 `docker compose up --build --scale worker-ml=0` (분석 작업은 대기 상태로 남음). 업로드/결과 파일은 `storage` 볼륨에 저장됩니다. 전부 지우려면 `docker compose down -v`.
 
 ## 로컬 개발 실행 (Docker 없이)
 
 필요: Python 3.12+ & [uv](https://docs.astral.sh/uv/), Node 22+, PostgreSQL 16, Redis 7.
 
 ```bash
-uv sync                                   # Python 워크스페이스 (apps/api + packages/orchestrator_core)
+uv sync --all-packages --extra audio    # Python 워크스페이스 + 분석 모델(torch CPU, demucs, basic-pitch, …) ※ ffmpeg 필요
 cd apps/api && cp .env.example .env       # 필요 시 값 수정
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
 ```bash
-cd apps/api && uv run celery -A app.worker.celery_app worker -Q pipeline -c 2 --loglevel=info
+cd apps/api && uv run celery -A app.worker.celery_app worker -Q pipeline,analysis -c 1 --loglevel=info   # 분석은 CPU 전부 사용 → 동시성 1
 ```
 
 ```bash
@@ -39,11 +40,22 @@ cd apps/web && npm ci && npm run dev      # http://localhost:3000 (/api/* 는 :8
 
 ```bash
 uv run ruff check . && uv run mypy packages/orchestrator_core/src apps/api/app
-cd packages/orchestrator_core && uv run pytest          # 도메인 라이브러리 (20)
-cd apps/api && uv run pytest                             # API (45, SQLite)
+cd packages/orchestrator_core && uv run pytest          # 도메인 라이브러리 + 오디오 분석 (28; 실제 모델 테스트 포함, ML 미설치 시 skip)
+cd apps/api && uv run pytest                             # API (50, SQLite; 실제 모델 분석 1건 포함)
 cd apps/api && TEST_DATABASE_URL=postgresql+psycopg://scoremaker:scoremaker@localhost:5432/scoremaker_test uv run pytest   # API on PostgreSQL + Alembic 검증
 cd apps/web && npm run typecheck && npm run build
-cd apps/web && npm run test:e2e                          # Playwright, 스택이 :3000 에서 실행 중이어야 함
+cd apps/web && npm run test:e2e                          # Playwright, 스택(분석 워커 포함)이 :3000 에서 실행 중이어야 함
+```
+
+## 분석 정확도 평가 (Phase 2)
+
+```bash
+sudo apt-get install -y fluidsynth fluid-soundfont-gm      # 합성 평가셋 렌더링용
+uv sync --all-packages --extra audio --extra eval
+cd eval && uv run python -m scoremaker_eval.run --data ../var/eval-data --out ../var/eval-runs          # 데이터셋 자동 다운로드(부분 range 읽기) + 평가, 약 1.5–2시간(4 vCPU)
+cd eval && uv run python -m scoremaker_eval.report --runs ../var/eval-runs --out ../docs/eval           # 표 생성
+```
+결과: [docs/EVAL_REPORT_PHASE2.md](docs/EVAL_REPORT_PHASE2.md), 원자료 표 `docs/eval/phase2-tables.md`, `docs/eval/phase2-results.json`.
 ```
 
 ## 저장소 구조
@@ -51,8 +63,10 @@ cd apps/web && npm run test:e2e                          # Playwright, 스택이
 ```
 apps/api/                     FastAPI + Celery worker, Alembic 마이그레이션, 테스트
 apps/web/                     Next.js (App Router) 프론트엔드, Playwright E2E
-packages/orchestrator_core/   악기 DB(YAML), 파이프라인 인터페이스, MOCK 파이프라인, MusicXML/MIDI 내보내기
-infra/docker/                 Dockerfile.api (api·worker 공용), Dockerfile.web
+packages/orchestrator_core/   악기 DB(YAML), 파이프라인 인터페이스, MOCK 편곡 파이프라인, MusicXML/MIDI 내보내기,
+                              audio/ (Phase 2 분석: 전처리·분리·채보·리듬·화성·구조), ir/ (Musical IR v1 모델)
+eval/                         분석 정확도 평가 하네스 (데이터셋 로더, 합성 정답셋, mir_eval 지표, 보고서)
+infra/docker/                 Dockerfile.api (api·worker 공용), Dockerfile.worker-ml (분석 워커), Dockerfile.web
 docs/                         설계 문서
 ```
 

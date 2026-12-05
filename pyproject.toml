@@ -1,6 +1,25 @@
 [tool.uv.workspace]
 members = ["apps/api", "packages/orchestrator_core"]
 
+[tool.uv]
+# basic-pitch 0.4.0 declares TensorFlow (no wheels for py3.12+ in its pinned range) although it ships an
+# ONNX model; we run it on onnxruntime, so drop the TF/TFLite/CoreML backends from resolution.
+override-dependencies = [
+  "tensorflow; python_version < '3'",
+  "tensorflow-macos; python_version < '3'",
+  "tflite-runtime; python_version < '3'",
+  "coremltools; python_version < '3'",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
 line-length = 120
 target-version = "py312"
@@ -13,6 +32,10 @@ ignore = ["S101", "B008", "N818"]
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S105", "S106", "S107", "S108"]
 "**/alembic/versions/**" = ["E501"]
+# signal-processing code uses math notation for matrices (S, C, R, ...)
+"packages/orchestrator_core/src/orchestrator_core/audio/**" = ["N806"]
+# evaluation harness: seeded RNG for synthetic data, short module aliases
+"eval/**" = ["S311", "N806", "N812"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -24,5 +47,9 @@ no_implicit_optional = true
 
 [[tool.mypy.overrides]]
 # Third-party packages without type information.
-module = ["celery", "celery.*", "kombu.*", "mido", "mido.*", "defusedxml", "defusedxml.*", "mutagen", "mutagen.*"]
+module = ["celery", "celery.*", "kombu.*", "mido", "mido.*", "defusedxml", "defusedxml.*", "mutagen", "mutagen.*",
+    # ML / audio stack (optional `audio` extra)
+    "librosa", "librosa.*", "soundfile", "pyloudnorm", "scipy", "scipy.*", "demucs", "demucs.*", "torchaudio",
+    "torchaudio.*", "torchcrepe", "basic_pitch", "basic_pitch.*", "piano_transcription_inference", "pretty_midi",
+    "mir_eval", "mir_eval.*", "onnxruntime"]
 ignore_missing_imports = true

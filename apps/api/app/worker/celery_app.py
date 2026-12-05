@@ -9,6 +9,8 @@ _s = get_settings()
 celery_app = Celery("scoremaker", broker=_s.redis_url, backend=None, include=["app.worker.tasks"])
 celery_app.conf.update(
     task_default_queue="pipeline",
+    # audio analysis needs the ML image (torch, demucs, ...): served by a dedicated worker on its own queue
+    task_routes={"analysis.run": {"queue": "analysis"}},
     task_acks_late=True,
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,

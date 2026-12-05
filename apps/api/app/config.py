@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     pipeline_profile: Literal["mock"] = "mock"  # Phase 1: only the mock pipeline exists
     mock_step_delay_s: float = 0.8
     celery_eager: bool = False
+    # Phase 2: real audio analysis runs on a separate queue served by the ML worker image.
+    # "disabled" = the API refuses analysis requests (e.g. a deployment without the ML worker).
+    analysis_profile: Literal["production", "disabled"] = "production"
+    analysis_separation_model: str = "htdemucs"
+    analysis_workdir: str = "./var/analysis-tmp"
 
     max_upload_mb: int = 50
     max_duration_s: int = 480

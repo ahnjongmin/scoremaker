@@ -35,3 +35,20 @@ DEVELOPMENT_ROADMAP §0의 순서 조정, 기호 입력 1급 지원, Skeleton Pr
 
 ## D-008 (CTO 판단) Phase 1 업로드 경로
 - Phase 1은 업로드를 **API 경유 스트리밍**으로 처리한다(로컬 파일시스템 스토리지 백엔드와 S3 호환 백엔드 모두에서 동작). 대용량 직접 업로드(presigned)는 S3 백엔드 운영 시 추가한다(API_SPEC §3.1은 목표 설계로 유지).
+
+## D-009 (CTO 판단, Phase 2) 분석 모델 스택 — 전부 무료·오픈소스·CPU 실행
+- 음원 분리: **Demucs v4 `htdemucs`** (MIT, 4-stem). `htdemucs_ft`는 4배 느려 CPU 운영에서 제외(옵션으로 남김).
+- 다성 채보: **Basic Pitch 0.4 (ONNX 백엔드)**. TensorFlow 의존성은 Python 3.12+ 휠이 없어 uv `override-dependencies`로 제거(ONNX 런타임만 사용).
+- 피아노 전용: **piano_transcription_inference (Kong et al., ByteDance)** — `solo_piano` 힌트/평가에서만 사용(165 MB 가중치).
+- 멜로디(단선율 f0): **torchcrepe `tiny`** (full 대비 CPU 약 15배 빠름) + 자체 f0→음표 분할(파라미터는 평가셋과 분리된 튜닝셋에서 결정). 비교용 **pYIN**(librosa).
+- 템포/비트/박자/키/코드/구조: **librosa 기반 자체 구현**(코드 HMM, Krumhansl 키 프로파일, Laplacian 구조 분할). Beat This!/madmom은 미도입(라이선스·설치 부담) — 필요 시 어댑터로 교체 가능.
+- **MT3 미통합**: JAX/T5X 스택이 무겁고 Python 3.12+ / CPU에서 실용적 추론이 어려움. `Transcriber` 프로토콜·모델 비교 구조는 MT3를 추가할 수 있게 설계됨(Phase 5 연구 트랙 후보).
+- 유료 API·GPU 리소스는 생성하지 않음(D-005). 측정된 CPU 처리시간은 docs/EVAL_REPORT_PHASE2.md.
+
+## D-010 (CTO 판단, Phase 2) 신뢰도(confidence)는 보정되지 않은 상대 지표
+- 음표/코드/키/템포 신뢰도는 모델 확률·안정성·분리 품질을 결합한 **상대 지표**이며 정확도 확률이 아니다. 모든 출력에 `confidence_calibrated: false`를 기록하고 UI에도 명시한다.
+- 보정(calibration)은 사용자 교정 데이터가 쌓이는 Phase 4 이후 수행.
+
+## D-011 (CTO 판단, Phase 2) 분석 작업 분리 배포
+- 분석은 별도 Celery 큐 `analysis`와 별도 이미지 `worker-ml`(torch CPU + 모델 가중치 내장)에서 실행. API/편곡 워커 이미지는 가볍게 유지.
+- 선택 단계(분리·비교 모델·구조 분석) 실패는 작업 실패가 아니라 **degraded**로 기록하고 가능한 결과를 반환. 입력 자체 문제(무음·손상·너무 짧음)나 모든 채보 모델 실패만 작업 실패.

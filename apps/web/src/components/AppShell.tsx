@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {pipeline === "mock" && (
           <div className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200/90">
             <div className="mb-1"><MockBadge /></div>
-            분석 파이프라인: 테스트 모드. 결과는 실제 분석이 아닙니다.
+            편곡 파이프라인: 테스트 모드. 편곡 결과(악보·MIDI)는 실제 편곡이 아닙니다. 음악 분석은 실제 모델로 동작합니다.
           </div>
         )}
         <div className="flex items-center justify-between gap-2 px-1">

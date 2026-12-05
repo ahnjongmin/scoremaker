@@ -301,6 +301,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Analyses */
+        get: operations["list_analyses_api_v1_projects__project_id__analyses_get"];
+        put?: never;
+        /** Start Analysis */
+        post: operations["start_analysis_api_v1_projects__project_id__analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest Analysis
+         * @description The most recent *successful* analysis of the project's current source file.
+         */
+        get: operations["latest_analysis_api_v1_projects__project_id__analysis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -376,6 +414,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnalysisIn */
+        AnalysisIn: {
+            /**
+             * Separate
+             * @default true
+             */
+            separate: boolean;
+            /**
+             * Compare Models
+             * @default false
+             */
+            compare_models: boolean;
+            /** Input Class Hint */
+            input_class_hint?: ("vocal_with_accomp" | "instrumental_with_accomp" | "small_ensemble" | "solo_piano") | null;
+        };
         /** ArrangementIn */
         ArrangementIn: {
             /**
@@ -809,6 +862,7 @@ export interface components {
             updated_at: string;
             progress: components["schemas"]["ProjectProgress"];
             latest_job?: components["schemas"]["JobOut"] | null;
+            latest_analysis?: components["schemas"]["JobOut"] | null;
             source?: components["schemas"]["AssetOut"] | null;
             /**
              * Ensemble Size
@@ -833,6 +887,13 @@ export interface components {
             has_settings: boolean;
             /** Latest Job Status */
             latest_job_status: string | null;
+            /**
+             * Has Analysis
+             * @default false
+             */
+            has_analysis: boolean;
+            /** Latest Analysis Status */
+            latest_analysis_status?: string | null;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -1714,6 +1775,103 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_analyses_api_v1_projects__project_id__analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_analysis_api_v1_projects__project_id__analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AnalysisIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    latest_analysis_api_v1_projects__project_id__analysis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
