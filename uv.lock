@@ -3358,6 +3358,7 @@ ml = [
 dev = [
     { name = "httpx" },
     { name = "mypy" },
+    { name = "numpy" },
     { name = "pytest" },
     { name = "ruff" },
     { name = "types-pyyaml" },
@@ -3390,6 +3391,7 @@ provides-extras = ["ml"]
 dev = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "mypy", specifier = ">=1.13" },
+    { name = "numpy", specifier = ">=2" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.7" },
     { name = "types-pyyaml" },

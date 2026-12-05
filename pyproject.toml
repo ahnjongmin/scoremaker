@@ -51,5 +51,5 @@ module = ["celery", "celery.*", "kombu.*", "mido", "mido.*", "defusedxml", "defu
     # ML / audio stack (optional `audio` extra)
     "librosa", "librosa.*", "soundfile", "pyloudnorm", "scipy", "scipy.*", "demucs", "demucs.*", "torchaudio",
     "torchaudio.*", "torchcrepe", "basic_pitch", "basic_pitch.*", "piano_transcription_inference", "pretty_midi",
-    "mir_eval", "mir_eval.*", "onnxruntime"]
+    "mir_eval", "mir_eval.*", "onnxruntime", "torch", "torch.*"]
 ignore_missing_imports = true

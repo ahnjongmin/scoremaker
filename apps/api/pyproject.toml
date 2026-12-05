@@ -28,7 +28,7 @@ dependencies = [
 ml = ["orchestrator-core[audio]"]
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.7", "mypy>=1.13", "types-pyyaml"]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.7", "mypy>=1.13", "types-pyyaml", "numpy>=2"]  # numpy: type stubs for the audio code
 
 [tool.uv.sources]
 orchestrator-core = { workspace = true }
