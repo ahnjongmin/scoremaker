@@ -152,7 +152,7 @@ def test_jazz_style_adds_sevenths(src):
 # ------------------------------------------------------------------ user conditions
 def test_beginner_difficulty_simplifies_rhythm():
     beats = [i * 0.5 for i in range(64)]
-    mel = [RawNote(67 + (i % 3), 0.25 * i, 0.25 * i + 0.24, id=f"m{i}") for i in range(64)]  # running 16ths
+    mel = [RawNote(67 + (i % 3), 0.125 * i, 0.125 * i + 0.12, id=f"m{i}") for i in range(128)]  # running 16ths
     sc = build_source_score(
         title="t",
         beat_times=beats,
@@ -173,7 +173,25 @@ def test_beginner_difficulty_simplifies_rhythm():
     res = arrange(sc, sp, ArrangeSettings(mode="preservation", difficulty="beginner"))
     assert all(n.dur >= sp[0].min_dur for n in res.score.parts[0].notes)
     assert res.best.compliance["min_note_value"] == 1.0
-    assert sum(1 for c in res.score.changes if c.action == "simplified") > 0
+    acts = Counter(c.action for c in res.score.changes if c.layer == "melody")
+    assert acts["simplified"] + acts["dropped"] > 0  # merged 16ths whose pitch no longer sounds are "dropped"
+    assert every_source_note_logged(res, sc) == []
+
+
+def test_preservation_keeps_melody_pitches_over_density_limit():
+    # steady 8ths at 120 bpm = 4 notes/s > beginner violin limit (3/s): preservation keeps every melody pitch
+    beats = [i * 0.5 for i in range(64)]
+    mel = [RawNote(67 + (i % 4), 0.25 * i, 0.25 * i + 0.24, id=f"m{i}") for i in range(64)]
+    sc = build_source_score(title="t", beat_times=beats, downbeat_index=0, beats_per_bar=4, beat_unit=4, bpm=120,
+                            duration_s=32, melody=mel, bass=[], harmony=[], chords=[(0, 32, "G:maj", 1.0)],
+                            sections=[], key=(7, "major"), origin="oracle")  # fmt: skip
+    sp = specs("violin", "cello", difficulty="beginner")
+    pres = arrange(sc, sp, ArrangeSettings(mode="preservation", difficulty="beginner"))
+    assert pres.best.fidelity["melody_pitch_preservation"] == 1.0
+    assert "FAST_PASSAGE" in pres.best.report.by_rule()  # reported, not silently thinned
+    rearr = arrange(sc, specs("violin", "cello", difficulty="beginner"),
+                    ArrangeSettings(mode="rearrangement", difficulty="beginner"))  # fmt: skip
+    assert rearr.best.compliance["min_note_value"] == 1.0
 
 
 def test_role_lock_and_rest_constraints(src):

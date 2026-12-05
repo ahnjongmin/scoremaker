@@ -990,20 +990,46 @@ class Realizer:
             per_m[t // self.mt] += 1
         msec = self.mt * self.spt
         coarse = {m for m, k in per_m.items() if k / msec > s.max_nps}
+        if layer == "melody" and self.st.is_preservation:
+            # priority 1 (melody) outranks the density limit in preservation mode: keep every melody pitch
+            # (the minimum-value grid still applies) and let validation report FAST_PASSAGE instead
+            coarse = set()
         out: list[list[ANote]] = []
-        for t in starts:
+        line = layer in ("melody", "bass", "counter")
+        for i, t in enumerate(starts):
             g = grid * 2 if (t // self.mt) in coarse else grid
             grp = groups[t]
             if t % g != 0 or min(n.dur for n in grp) < g:
                 prev = out[-1] if out else None
+                if t % g != 0 and line:
+                    # rework before deleting: move an off-grid line note to a free grid slot (pitch kept)
+                    down, up = (t // g) * g, (t // g + 1) * g
+                    nxt = starts[i + 1] if i + 1 < len(starts) else None
+                    slot = down if (prev is None or prev[0].start < down) else (up if nxt is None or nxt > up else None)
+                    if slot is not None:
+                        for n in grp:
+                            n.dur = max(g, n.end - slot)
+                            n.start = slot
+                            n.op = "simplified" if n.op in ("copy", "transposed", "octave_shift") else n.op
+                            if n.src:
+                                self.log(n.src[0], layer, "simplified",
+                                         f"난이도({s.difficulty}) 리듬 단순화: 격자 밖 음을 이동(음높이 유지)",
+                                         s.index, slot, n.pitch, n.pitch)  # fmt: skip
+                        if out and out[-1][0].start == slot:
+                            out[-1] += grp
+                        else:
+                            out.append(grp)
+                        continue
                 if t % g != 0 and prev and prev[0].end >= t:
                     for n in grp:  # merged into the previous (on-grid) event
                         if n.src or layer == "melody":
+                            lost = all(n.pitch != pn.pitch for pn in prev)
                             self.log(
                                 n.src[0] if n.src else None,
                                 layer,
-                                "simplified",
-                                f"난이도({s.difficulty}) 최소 음가/밀도 초과 → 앞 음에 병합",
+                                "dropped" if lost else "simplified",
+                                f"난이도({s.difficulty}) 최소 음가/밀도 초과 → 앞 음에 병합"
+                                + (" (이 음높이는 더 이상 연주되지 않음)" if lost else ""),
                                 s.index,
                                 t,
                                 n.pitch,

@@ -75,6 +75,7 @@ class SourceScore:
     source_ir_id: str | None = None
     quality: dict[str, float] = field(default_factory=dict)  # confidence summary of the source (analysis only)
     notes_dropped: dict[str, int] = field(default_factory=dict)  # quantisation drops (low confidence, overlaps)
+    beat_seconds: list[float] = field(default_factory=list)  # audio time of every beat (tick k*TPB), for evaluation
 
     @property
     def measure_ticks(self) -> int:
@@ -86,6 +87,16 @@ class SourceScore:
 
     def seconds_per_tick(self) -> float:
         return 60.0 / self.bpm / TPB
+
+    def seconds_at(self, tick: int) -> float:
+        """Audio time of a tick through the source beat grid (constant tempo when the grid is unknown)."""
+        bs = self.beat_seconds
+        if len(bs) < 2:
+            return tick * self.seconds_per_tick()
+        k, r = divmod(tick, TPB)
+        if k >= len(bs) - 1:
+            return bs[-1] + (tick - (len(bs) - 1) * TPB) * (bs[-1] - bs[-2]) / TPB
+        return bs[k] + r / TPB * (bs[k + 1] - bs[k])
 
     def chord_at(self, tick: int) -> ChordSpan | None:
         for c in self.chords:

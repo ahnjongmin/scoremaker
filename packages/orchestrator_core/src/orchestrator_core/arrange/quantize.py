@@ -63,6 +63,17 @@ class BeatMap:
     def tick(self, t: float) -> float:
         return (self.beat_pos(t) - self.origin_beat) * TPB - self.phase
 
+    def seconds(self, tick: float) -> float:
+        """Inverse of ``tick`` (used to compare arranged notes with audio-time ground truth)."""
+        bp = (tick + self.phase) / TPB + self.origin_beat
+        bt = self.bt
+        if bp <= 0:
+            return bt[0] + bp * self.step
+        if bp >= len(bt) - 1:
+            return bt[-1] + (bp - (len(bt) - 1)) * self.step
+        i = int(bp)
+        return bt[i] + (bp - i) * (bt[i + 1] - bt[i])
+
     def estimate_phase(self, onsets: Sequence[float]) -> float:
         """Systematic onset offset (ticks) vs. the beat grid, via circular statistics on the 16th-note circle.
 
@@ -290,11 +301,12 @@ def build_source_score(
         sa.end_measure = sb.start_measure - 1
     secs[-1].end_measure = n_measures - 1
 
+    beat_s = [round(bm.seconds(k * TPB), 4) for k in range(n_measures * beats_per_bar + 1)]
     return SourceScore(
         title=title, beats_per_bar=beats_per_bar, beat_unit=beat_unit, bpm=round(bpm, 2), n_measures=n_measures,
         key_tonic=key[0], key_mode=key[1], melody=mel, bass=bas, harmony=har, chords=spans, sections=secs,
         origin=origin, source_ir_id=source_ir_id, quality={**(quality or {}), "grid_phase_ticks": round(bm.phase, 2)},
-        notes_dropped=dropped,
+        notes_dropped=dropped, beat_seconds=beat_s,
     )  # fmt: skip
 
 
