@@ -1,0 +1,41 @@
+id: acoustic_guitar
+version: 1
+family: plucked
+names: {en: "Acoustic Guitar", ko: "통기타"}
+abbrev: {en: "Gtr.", ko: "Gtr."}
+midi_program: 26
+transposition: {chromatic: -12, diatonic: -7, octave_display: 0}
+clefs: {default: treble, allowed: [treble]}
+range:
+  absolute: {min: 40, max: 83}
+  professional: {min: 40, max: 81}
+  comfortable_by_level:
+    beginner: {min: 40, max: 67}
+    intermediate: {min: 40, max: 76}
+    advanced: {min: 40, max: 81}
+    professional: {min: 40, max: 81}
+  sweet_spot: {min: 43, max: 72}
+polyphony:
+  max_simultaneous: 6
+  sustained_max: 6
+  by_level: {beginner: 3, intermediate: 4, advanced: 6, professional: 6}
+techniques:
+  available: [strum, fingerpicking, palm_mute, hammer_on, slide, barre, harmonic_natural, staccato, legato]
+  by_level:
+    beginner: [strum, fingerpicking]
+    intermediate: [strum, fingerpicking, palm_mute, hammer_on, barre, staccato, legato]
+    advanced: all
+    professional: all
+roles_suitable: [harmony_rhythmic, arpeggio, harmony_pad, melody, countermelody, fill, doubling]
+default_role: harmony_rhythmic
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 19, professional: 24}
+notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.125}
+  max_notes_per_second: {beginner: 3, intermediate: 6, advanced: 9, professional: 12}
+section: {divisi: false}
+strings: {open: [40, 45, 50, 55, 59, 64]}
+fretted:
+  frets: 19
+  max_fret_span: {beginner: 3, intermediate: 4, advanced: 4, professional: 5}

@@ -156,6 +156,8 @@ class InstrumentOut(BaseModel):
     version: int
     family: str
     profile: dict[str, Any]
+    written_range: dict[str, int]  # notated range (differs from profile.range for transposing instruments)
+    monophonic: bool
 
 
 class EnsembleIn(BaseModel):

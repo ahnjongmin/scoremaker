@@ -115,4 +115,33 @@ export const PRESETS: { name: string; members: { instrument_id: string; label?: 
       { instrument_id: "piano" },
     ],
   },
+  {
+    name: "팝 밴드 (보컬)",
+    members: [
+      { instrument_id: "voice_soprano", label: "Vocal", role: "melody" },
+      { instrument_id: "acoustic_guitar", role: "harmony_rhythmic" },
+      { instrument_id: "piano" },
+      { instrument_id: "electric_bass", role: "bass" },
+    ],
+  },
+  {
+    name: "목관 5중주",
+    members: [
+      { instrument_id: "flute" },
+      { instrument_id: "oboe" },
+      { instrument_id: "clarinet_bb" },
+      { instrument_id: "horn_f" },
+      { instrument_id: "cello", role: "bass" },
+    ],
+  },
+  {
+    name: "혼성 4부 합창",
+    members: [
+      { instrument_id: "voice_soprano", role: "melody" },
+      { instrument_id: "voice_alto" },
+      { instrument_id: "voice_tenor" },
+      { instrument_id: "voice_bass", role: "bass" },
+    ],
+  },
+  { name: "초급 듀오 (바이올린+피아노)", members: [{ instrument_id: "violin", role: "melody" }, { instrument_id: "piano" }] },
 ];

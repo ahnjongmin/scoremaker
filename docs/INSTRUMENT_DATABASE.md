@@ -77,7 +77,17 @@ notation:
 rendering:
   soundfont_preset: {bank: 0, program: 40}   # 0-based (FluidSynth)
   pizz_program: 45
+# ---- v2 (Phase 3) 추가 필드 ----
+rhythm:                          # 필수. 음역만으로 연주 가능성을 판단하지 않기 위한 리듬 한계
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.125, professional: 0.125}  # 최소 음가(박)
+  max_notes_per_second: {beginner: 4, intermediate: 7, advanced: 10, professional: 12}
+section: {divisi: true}          # 2인 이상일 때 divisi 분할 허용 여부 (피아노·기타 false)
+fretted: null                    # 기타/베이스: {frets: 19, max_fret_span: {beginner: 3, ...}}
 ```
+
+검증기(pydantic) 추가 불변식: 목관·금관·성악은 `idiom.breath` 필수, `fretted`는 `strings` 필수, 건반은 `notation.staves = 2`.
+파생 속성: `is_monophonic`(sustained_max == 1), `written_range`(기보 음역 = 실음 − chromatic − 12·octave_display).
+API `GET /instruments`는 악보 순서(목관→금관→성악→기타/베이스→피아노→현)로 정렬하고 `written_range`, `monophonic`을 함께 반환한다.
 
 ### 3.1 사용자 설정(편성 단위 Ensemble Member) 필드와의 매핑
 
@@ -108,6 +118,24 @@ rendering:
 | 지속 동시음 | 2 (더블스톱) | 2 | 2 | **1 (단선율)** | 손당 최대 5, 합 10 |
 | 기본 역할 | 멜로디/대선율/화성 | 내성/화성/대선율 | 베이스/멜로디(테너 음역) | 멜로디/대선율/고음 장식 | 화성/베이스/멜로디/리듬 |
 | 특수 제약 | 더블스톱 현 인접성 | 동일 | 동일, 엄지 포지션(고급) | 호흡: 최대 프레이즈 길이, 최저음역 음량 약함, 고음역 pp 어려움 | 손 뻗기(span) ≤ 9도(초급 8도), 손 교차 제한 |
+
+### 4.0 Phase 3 추가 악기 (v1, 실음 기준 MIDI)
+
+| id | 이름 | 절대 음역 | 이조(chromatic) | 단/다성 | 비고 |
+|---|---|---|---|---|---|
+| double_bass | 더블베이스 | 28–67 | −12 (한 옥타브 높게 기보) | 2 | 낮은음자리 |
+| electric_bass | 일렉 베이스 | 28–63 | −12 | 2 | 20프렛 |
+| acoustic_guitar | 어쿠스틱 기타 | 40–83 | −12 | 최대 6 | 19프렛, 코드 폼 span 제한, divisi 없음 |
+| oboe | 오보에 | 58–93 | 0 | 단선율 | 호흡 |
+| clarinet_bb | 클라리넷 B♭ | 50–94 | −2 | 단선율 | 호흡 |
+| alto_sax | 알토 색소폰 E♭ | 49–84 | −9 | 단선율 | 호흡 |
+| tenor_sax | 테너 색소폰 B♭ | 44–79 | −14 | 단선율 | 호흡 |
+| horn_f | 호른 F | 35–77 | −7 | 단선율 | 호흡 |
+| trumpet_bb | 트럼펫 B♭ | 52–84 | −2 | 단선율 | 호흡 |
+| trombone | 트롬본 | 40–77 | 0 | 단선율 | 낮은음자리 |
+| voice_soprano / alto / tenor / bass | 성악 SATB | 58–86 / 53–79 / 46–74 / 38–67 | 0 / 0 / −12(옥타브 높은음자리) / 0 | 단선율 | 호흡 |
+
+음역 값은 표준 관현악법 문헌의 일반 값을 사용했고, 난이도별 편안 음역은 보수적으로 설정했다. **실제 아마추어 연주자 데이터로 보정되지 않았다** — 사용자는 편성 화면에서 음역을 직접 축소할 수 있다.
 
 ### 4.1 Clef 전환 규칙
 
@@ -177,12 +205,13 @@ breath:
 | 단계 | 악기 | 추가 필요 기능 |
 |---|---|---|
 | MVP | Violin, Viola, Cello, Flute, Piano | — |
-| +1 | Double Bass(기보 옥타브 −1: 실음보다 한 옥타브 높게 기보), Oboe, Clarinet in B♭(chromatic −2 → 기보 +2), Bassoon, Alto Sax(E♭) | **이조 출력 경로 실제 사용**, 리드 악기 호흡 |
+| Phase 3 (완료) | Double Bass, E.Bass, Ac.Guitar, Oboe, Clarinet B♭, Alto/Tenor Sax, Horn F, Trumpet B♭, Trombone, Voice S/A/T/B | 이조 출력, 호흡, 프렛 span |
+| +1 (남음) | Double Bass(기보 옥타브 −1: 실음보다 한 옥타브 높게 기보), Oboe, Clarinet in B♭(chromatic −2 → 기보 +2), Bassoon, Alto Sax(E♭) | **이조 출력 경로 실제 사용**, 리드 악기 호흡 |
 | +2 | Horn in F, Trumpet in B♭, Trombone, Tuba | 금관 음역/지구력(endurance) 모델 |
 | +3 | Classical Guitar, Harp | 코드 폼/페달 규칙 플러그인 |
 | +4 | Voice (SATB) | 가사, 음역 성부별 |
 
-이조 악기 공식: **기보음(written) = 실음(concert) − transposition.chromatic**. 예: 클라리넷 B♭ `chromatic: -2` → 실음 B♭3(58)은 기보 C4(60). 이 공식은 Phase 3에서 단위 테스트로 고정한다(초기 악기는 모두 비이조지만 구조는 처음부터 지원).
+이조 악기 공식: **기보음(written) = 실음(concert) − transposition.chromatic**. 예: 클라리넷 B♭ `chromatic: -2` → 실음 B♭3(58)은 기보 C4(60). 이 공식은 `test_transposing_instruments_written_pitch`로 고정되어 있다.
 
 ## 8. 키 추천 알고리즘 (Key Preservation = off)
 

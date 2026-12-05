@@ -1565,7 +1565,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "ArrangementSettings",
-        "description": "docs/API_SPEC.md §3.4 (D-006: no LLM / natural-language constraints)."
+        "description": "docs/API_SPEC.md \u00a73.4 (D-006: no LLM / natural-language constraints)."
       },
       "ArtifactOut": {
         "properties": {
@@ -1859,6 +1859,17 @@
             "additionalProperties": true,
             "type": "object",
             "title": "Profile"
+          },
+          "written_range": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Written Range"
+          },
+          "monophonic": {
+            "type": "boolean",
+            "title": "Monophonic"
           }
         },
         "type": "object",
@@ -1866,7 +1877,9 @@
           "id",
           "version",
           "family",
-          "profile"
+          "profile",
+          "written_range",
+          "monophonic"
         ],
         "title": "InstrumentOut"
       },

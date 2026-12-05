@@ -98,7 +98,7 @@ export default function InstrumentsPage() {
       <aside className="space-y-4">
         <Card>
           <CardHeader title="악기 추가" sub="클릭해서 편성에 추가" />
-          <ul className="p-2">
+          <ul className="max-h-[32rem] overflow-y-auto p-2">
             {order.map((id) => {
               const p = profiles[id]!;
               return (
@@ -106,7 +106,8 @@ export default function InstrumentsPage() {
                   <button onClick={() => add(id)} className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left hover:bg-ink-850" aria-label={`${p.names.ko} 추가`}>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">{p.names.ko} <span className="text-xs font-normal text-ink-400">{p.names.en}</span></p>
-                      <p className="text-xs text-ink-400">{FAMILY_LABELS[p.family] ?? p.family} · {noteName(p.range.absolute.min)}–{noteName(p.range.absolute.max)}</p>
+                      <p className="text-xs text-ink-400">{FAMILY_LABELS[p.family] ?? p.family} · {noteName(p.range.absolute.min)}–{noteName(p.range.absolute.max)}
+                        {p.transposition.chromatic % 12 !== 0 && <span className="ml-1 text-ink-500">· 이조악기</span>}</p>
                     </div>
                     <Plus className="size-4 text-ink-400" aria-hidden />
                   </button>

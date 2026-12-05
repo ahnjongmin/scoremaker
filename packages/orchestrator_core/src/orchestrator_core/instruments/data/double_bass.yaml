@@ -1,0 +1,37 @@
+id: double_bass
+version: 1
+family: strings_bowed
+names: {en: "Double Bass", ko: "콘트라베이스"}
+abbrev: {en: "Cb.", ko: "Cb."}
+midi_program: 44
+transposition: {chromatic: -12, diatonic: -7, octave_display: 0}
+clefs: {default: bass, allowed: [bass, tenor]}
+range:
+  absolute: {min: 28, max: 67}
+  professional: {min: 28, max: 62}
+  comfortable_by_level:
+    beginner: {min: 28, max: 50}
+    intermediate: {min: 28, max: 55}
+    advanced: {min: 28, max: 60}
+    professional: {min: 28, max: 62}
+  sweet_spot: {min: 31, max: 55}
+polyphony:
+  max_simultaneous: 2
+  sustained_max: 2
+  by_level: {beginner: 1, intermediate: 1, advanced: 2, professional: 2}
+techniques:
+  available: [arco, pizzicato, legato, staccato, tremolo, double_stop, glissando]
+  by_level:
+    beginner: [pizzicato, arco]
+    intermediate: [pizzicato, arco, legato, staccato]
+    advanced: all
+    professional: all
+roles_suitable: [bass, doubling, harmony_pad]
+default_role: bass
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 12, professional: 17}
+notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.5, advanced: 0.25, professional: 0.25}
+  max_notes_per_second: {beginner: 2, intermediate: 4, advanced: 6, professional: 8}
+strings: {open: [28, 33, 38, 43]}

@@ -1,5 +1,5 @@
 id: violin
-version: 1
+version: 2
 family: strings_bowed
 names: {en: Violin, ko: 바이올린}
 abbrev: {en: Vln., ko: Vln.}
@@ -34,3 +34,6 @@ default_role: melody
 idiom:
   max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 19, professional: 24}
 notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.125}
+  max_notes_per_second: {beginner: 3, intermediate: 6, advanced: 9, professional: 12}

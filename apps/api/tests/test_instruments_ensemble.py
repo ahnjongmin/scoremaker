@@ -12,7 +12,11 @@ def test_list_instruments_from_db(client, auth):
     r = client.get("/api/v1/instruments", headers=auth)
     assert r.status_code == 200
     ids = [i["id"] for i in r.json()]
-    assert ids == ["flute", "violin", "viola", "cello", "piano"]
+    assert ids[:2] == ["flute", "oboe"] and ids[-4:] == ["violin", "viola", "cello", "double_bass"]
+    assert len(ids) == 19
+    cl = client.get("/api/v1/instruments/clarinet_bb", headers=auth).json()
+    assert cl["written_range"] == {"min": 52, "max": 96} and cl["profile"]["range"]["absolute"]["min"] == 50
+    assert cl["monophonic"] is True
     violin = client.get("/api/v1/instruments/violin", headers=auth).json()
     assert violin["profile"]["range"]["absolute"] == {"min": 55, "max": 103}
     assert client.get("/api/v1/instruments/tuba", headers=auth).status_code == 404

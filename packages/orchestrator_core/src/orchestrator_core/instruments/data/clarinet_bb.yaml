@@ -1,0 +1,39 @@
+id: clarinet_bb
+version: 1
+family: woodwind
+names: {en: "Clarinet in B♭", ko: "클라리넷 (B♭)"}
+abbrev: {en: "Cl.", ko: "Cl."}
+midi_program: 72
+transposition: {chromatic: -2, diatonic: -1, octave_display: 0}
+clefs: {default: treble, allowed: [treble]}
+range:
+  absolute: {min: 50, max: 94}
+  professional: {min: 50, max: 91}
+  comfortable_by_level:
+    beginner: {min: 50, max: 74}
+    intermediate: {min: 50, max: 86}
+    advanced: {min: 50, max: 89}
+    professional: {min: 50, max: 91}
+  sweet_spot: {min: 55, max: 84}
+polyphony:
+  max_simultaneous: 1
+  sustained_max: 1
+  by_level: {beginner: 1, intermediate: 1, advanced: 1, professional: 1}
+techniques:
+  available: [legato, staccato, double_tongue, trill, flutter_tongue, glissando, vibrato]
+  by_level:
+    beginner: [legato, staccato]
+    intermediate: [legato, staccato, trill, vibrato]
+    advanced: all
+    professional: all
+roles_suitable: [melody, countermelody, inner_voice, harmony_pad, doubling, fill, arpeggio]
+default_role: melody
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 19, professional: 24}
+notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.125}
+  max_notes_per_second: {beginner: 3, intermediate: 6, advanced: 9, professional: 12}
+breath:
+  max_phrase_seconds: {beginner: 4, intermediate: 7, advanced: 10, professional: 12}
+  min_breath_gap_beats: 0.5

@@ -1,0 +1,40 @@
+id: electric_bass
+version: 1
+family: plucked
+names: {en: "Electric Bass", ko: "베이스 기타"}
+abbrev: {en: "E.Bass", ko: "E.Bass"}
+midi_program: 34
+transposition: {chromatic: -12, diatonic: -7, octave_display: 0}
+clefs: {default: bass, allowed: [bass]}
+range:
+  absolute: {min: 28, max: 63}
+  professional: {min: 28, max: 60}
+  comfortable_by_level:
+    beginner: {min: 28, max: 48}
+    intermediate: {min: 28, max: 55}
+    advanced: {min: 28, max: 60}
+    professional: {min: 28, max: 60}
+  sweet_spot: {min: 28, max: 52}
+polyphony:
+  max_simultaneous: 2
+  sustained_max: 2
+  by_level: {beginner: 1, intermediate: 1, advanced: 2, professional: 2}
+techniques:
+  available: [fingerstyle, pick, slap, palm_mute, hammer_on, slide, staccato, legato]
+  by_level:
+    beginner: [fingerstyle, pick]
+    intermediate: [fingerstyle, pick, palm_mute, staccato, legato, slide]
+    advanced: all
+    professional: all
+roles_suitable: [bass, doubling, fill]
+default_role: bass
+idiom:
+  max_leap_semitones: {beginner: 7, intermediate: 12, advanced: 12, professional: 19}
+notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.25}
+  max_notes_per_second: {beginner: 3, intermediate: 5, advanced: 8, professional: 10}
+strings: {open: [28, 33, 38, 43]}
+fretted:
+  frets: 20
+  max_fret_span: {beginner: 3, intermediate: 4, advanced: 5, professional: 5}

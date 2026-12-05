@@ -668,6 +668,12 @@ export interface components {
             profile: {
                 [key: string]: unknown;
             };
+            /** Written Range */
+            written_range: {
+                [key: string]: number;
+            };
+            /** Monophonic */
+            monophonic: boolean;
         };
         /** JobDetailOut */
         JobDetailOut: {

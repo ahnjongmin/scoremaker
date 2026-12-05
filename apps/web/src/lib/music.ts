@@ -61,6 +61,9 @@ export const FAMILY_LABELS: Record<string, string> = {
   woodwind: "목관악기",
   keyboard: "건반악기",
   brass: "금관악기",
+  plucked: "발현악기",
+  voice: "성악",
+  percussion: "타악기",
 };
 
 export const STEP_LABELS: Record<string, { title: string; desc: string }> = {

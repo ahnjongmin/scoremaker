@@ -127,6 +127,33 @@ class Notation(_Strict):
     staves: int = Field(ge=1, le=3)
 
 
+class RhythmLimits(_Strict):
+    """Rhythmic difficulty per level: shortest note value (in beats) and sustained note rate."""
+
+    min_note_beats: dict[Difficulty, float]  # 0.5 = eighth, 0.25 = sixteenth, 0.125 = 32nd
+    max_notes_per_second: dict[Difficulty, float]
+
+    @model_validator(mode="after")
+    def _levels(self) -> RhythmLimits:
+        for level in DIFFICULTY_LEVELS:
+            if level not in self.min_note_beats or level not in self.max_notes_per_second:
+                raise ValueError(f"rhythm limits missing for level {level}")
+        return self
+
+
+class Fretted(_Strict):
+    """Plucked fretted instruments: one note per string, limited left-hand span (in frets)."""
+
+    frets: int = Field(ge=4, le=30)
+    max_fret_span: dict[Difficulty, int]
+
+
+class Section(_Strict):
+    """Whether several players of this instrument may split into divisi lines (strings, voices, winds)."""
+
+    divisi: bool = True
+
+
 class InstrumentProfile(_Strict):
     id: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
     version: int = Field(ge=1)
@@ -143,7 +170,10 @@ class InstrumentProfile(_Strict):
     default_role: MusicalRole
     idiom: Idiom
     notation: Notation
+    rhythm: RhythmLimits
+    section: Section = Section()
     strings: Strings | None = None
+    fretted: Fretted | None = None
     breath: Breath | None = None
     keyboard: Keyboard | None = None
 
@@ -155,7 +185,23 @@ class InstrumentProfile(_Strict):
             for p in self.strings.open:
                 if not self.range.absolute.min <= p <= self.range.absolute.max:
                     raise ValueError("open string outside absolute range")
+        if self.family in ("woodwind", "brass", "voice") and self.breath is None:
+            raise ValueError(f"{self.family} instruments need a breath model")
+        if self.fretted is not None and self.strings is None:
+            raise ValueError("fretted instruments need open strings")
+        if self.keyboard is not None and self.notation.staves < 2:
+            raise ValueError("keyboard instruments are notated on 2 staves")
         return self
+
+    @property
+    def is_monophonic(self) -> bool:
+        return self.polyphony.max_simultaneous == 1
+
+    @property
+    def written_range(self) -> PitchRange:
+        """Absolute range as notated (transposing instruments read a different pitch than they sound)."""
+        lo, hi = self.written_pitch(self.range.absolute.min), self.written_pitch(self.range.absolute.max)
+        return PitchRange(min=lo, max=hi)
 
     def written_pitch(self, concert_midi: int) -> int:
         """Written pitch = concert pitch - transposition.chromatic (+ display octave)."""

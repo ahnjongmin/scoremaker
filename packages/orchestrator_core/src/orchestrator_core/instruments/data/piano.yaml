@@ -1,5 +1,5 @@
 id: piano
-version: 1
+version: 2
 family: keyboard
 names: {en: Piano, ko: 피아노}
 abbrev: {en: Pno., ko: Pno.}
@@ -34,3 +34,7 @@ default_role: harmony_rhythmic
 idiom:
   max_leap_semitones: {beginner: 12, intermediate: 19, advanced: 24, professional: 36}
 notation: {staves: 2}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.125}
+  max_notes_per_second: {beginner: 4, intermediate: 8, advanced: 12, professional: 16}
+section: {divisi: false}

@@ -1,0 +1,39 @@
+id: voice_bass
+version: 1
+family: voice
+names: {en: "Bass (voice)", ko: "베이스 (성악)"}
+abbrev: {en: "B.", ko: "B."}
+midi_program: 53
+transposition: {chromatic: 0, diatonic: 0, octave_display: 0}
+clefs: {default: bass, allowed: [bass]}
+range:
+  absolute: {min: 38, max: 67}
+  professional: {min: 40, max: 64}
+  comfortable_by_level:
+    beginner: {min: 43, max: 60}
+    intermediate: {min: 41, max: 62}
+    advanced: {min: 40, max: 64}
+    professional: {min: 40, max: 64}
+  sweet_spot: {min: 43, max: 60}
+polyphony:
+  max_simultaneous: 1
+  sustained_max: 1
+  by_level: {beginner: 1, intermediate: 1, advanced: 1, professional: 1}
+techniques:
+  available: [legato, staccato, vibrato, humming, falsetto]
+  by_level:
+    beginner: [legato, staccato]
+    intermediate: [legato, staccato, vibrato]
+    advanced: all
+    professional: all
+roles_suitable: [bass, inner_voice, harmony_pad, doubling, melody]
+default_role: bass
+idiom:
+  max_leap_semitones: {beginner: 5, intermediate: 7, advanced: 9, professional: 12}
+notation: {staves: 1}
+rhythm:
+  min_note_beats: {beginner: 0.5, intermediate: 0.25, advanced: 0.25, professional: 0.25}
+  max_notes_per_second: {beginner: 2.5, intermediate: 4, advanced: 6, professional: 8}
+breath:
+  max_phrase_seconds: {beginner: 4, intermediate: 6, advanced: 8, professional: 10}
+  min_breath_gap_beats: 0.5
