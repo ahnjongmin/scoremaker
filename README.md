@@ -2,10 +2,11 @@
 
 음원(또는 MIDI/MusicXML)을 분석해 사용자가 지정한 편성에 맞게 자동 편곡하고, 파트보·총보·MIDI·MusicXML·PDF·렌더링 음원을 생성하는 웹서비스.
 
-**현재 상태: Phase 2 (오디오 분석 파이프라인) 완료 — 오너 검토 대기.**
+**현재 상태: Phase 3 (편곡 엔진) 구현 — 오너 검토 대기.**
 
 - **음악 분석 = 실제 모델** (Phase 2): 전처리 → Demucs 음원 분리 → Basic Pitch / CREPE / pYIN / 피아노 채보 → 템포·비트·박자·키·코드·구조 → Musical IR. 모든 값에 신뢰도(보정되지 않은 상대 지표)와 오류/저하(degraded) 기록. 정확도는 [평가 보고서](docs/EVAL_REPORT_PHASE2.md) 참조 — 항목별로 편차가 크며 완벽하지 않습니다.
-- ⚠️ **편곡·악보 생성은 아직 MOCK 파이프라인**입니다(Phase 3 이후 실제 구현). 업로드 음원과 무관한 고정 테스트 악보를 편성에 맞춰 배치하며, UI·API·파일에 `MOCK` / `is_test_data` 표시가 붙습니다.
+- **편곡 = 실제 엔진** (Phase 3): 분석 IR → 마디 격자 정렬 → **규칙 기반 편곡 계획**(`plan_source=rules`, LLM 미사용 — D-006) → 음 생성(옥타브 DP, 화성 보이싱 Viterbi, 반주 패턴, 대선율) → 검증·자동 수정 → 후보 비교 → MusicXML·MIDI·IR·리포트. 원곡 보존 / 재편곡 두 모드, 편성·음역·난이도·역할 고정·쉼 제약 반영, 원곡 대비 비교 지표와 음표별 변경 이력, 결과 화면에서 역할 수정 후 재편곡. 평가: [EVAL_REPORT_PHASE3](docs/EVAL_REPORT_PHASE3.md). ⚠️ **음악적 품질은 청취 평가로 검증되지 않았습니다.**
+- 분석 결과가 없는 프로젝트(또는 MIDI/MusicXML 업로드)의 편곡은 개발 모드에서 MOCK 파이프라인으로 처리되며 `MOCK` / `is_test_data` 표시가 붙습니다(운영 모드에서는 `NO_ANALYSIS` 오류).
 
 ## 빠른 실행 (Docker)
 
@@ -40,8 +41,8 @@ cd apps/web && npm ci && npm run dev      # http://localhost:3000 (/api/* 는 :8
 
 ```bash
 uv run ruff check . && uv run mypy packages/orchestrator_core/src apps/api/app
-cd packages/orchestrator_core && uv run pytest          # 도메인 라이브러리 + 오디오 분석 (28; 실제 모델 테스트 포함, ML 미설치 시 skip)
-cd apps/api && uv run pytest                             # API (50, SQLite; 실제 모델 분석 1건 포함)
+cd packages/orchestrator_core && uv run pytest          # 도메인 라이브러리 + 오디오 분석 + 편곡 엔진 (57; 실제 모델 테스트 포함, ML 미설치 시 skip)
+cd apps/api && uv run pytest                             # API (54, SQLite; 실제 모델 분석 1건, 편곡 엔진 통합 4건 포함)
 cd apps/api && TEST_DATABASE_URL=postgresql+psycopg://scoremaker:scoremaker@localhost:5432/scoremaker_test uv run pytest   # API on PostgreSQL + Alembic 검증
 cd apps/web && npm run typecheck && npm run build
 cd apps/web && npm run test:e2e                          # Playwright, 스택(분석 워커 포함)이 :3000 에서 실행 중이어야 함
@@ -56,6 +57,15 @@ cd eval && uv run python -m scoremaker_eval.run --data ../var/eval-data --out ..
 cd eval && uv run python -m scoremaker_eval.report --runs ../var/eval-runs --out ../docs/eval           # 표 생성
 ```
 결과: [docs/EVAL_REPORT_PHASE2.md](docs/EVAL_REPORT_PHASE2.md), 원자료 표 `docs/eval/phase2-tables.md`, `docs/eval/phase2-results.json`.
+
+## 편곡 엔진 평가 (Phase 3)
+
+위 Phase 2 평가 결과(`var/eval-runs`)와 합성 정답셋(`var/eval-data/synthetic`)이 필요합니다. 약 2분(CPU 1코어).
+
+```bash
+cd eval && uv run python -m scoremaker_eval.arrange_eval --runs ../var/eval-runs --data ../var/eval-data --out ../var/eval-arrange --report ../docs/EVAL_REPORT_PHASE3_DATA.md
+```
+결과: [docs/EVAL_REPORT_PHASE3.md](docs/EVAL_REPORT_PHASE3.md)(해설), `docs/EVAL_REPORT_PHASE3_DATA.md`(자동 생성 표), 샘플 MusicXML `var/eval-arrange/*.musicxml`.
 ```
 
 ## 저장소 구조

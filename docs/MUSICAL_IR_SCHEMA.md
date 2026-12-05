@@ -218,6 +218,13 @@ MusicalRole = Literal["melody","countermelody","bass","harmony_pad","harmony_rhy
 
 ## 5. ArrangementMetadata (stage = arranged)
 
+> **Phase 3 구현 메모:** 실제 모델은 `ir/models.py`의 `ArrangementMetadata`. 설계와 다른 점 —
+> `plan_source`에 `"rules+user"`(사용자 역할 수정) 추가, `llm`은 항상 없음(D-006), `mode`에 `preservation_skeleton` 포함,
+> `source_kind`(analysis/oracle) 추가. `Part`에 `member_id`·`roles_by_section`, `Note`에 `staff`와 `origin: NoteOrigin`
+> (`op`: copy/transposed/octave_shift/moved/simplified/generated_*, `source_note_ids`, `generator`)이 추가되어
+> stage=arranged에서는 모든 음표에 출처가 필수(불변식). `ArrangementPlan.sections[].assignments[].part_id`는 편성 순서 인덱스("0", "1", …)이고
+> 구간은 `section_index`로 참조하며, 건반 악기는 `staff_roles: [오른손, 왼손]`을 가진다.
+
 ```python
 class ArrangementMetadata(BaseModel):
     analysis_ir_id: ULID; analysis_ir_version: int

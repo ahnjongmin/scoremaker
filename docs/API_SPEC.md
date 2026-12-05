@@ -213,6 +213,22 @@
 { "arrangement": { "id": "…" }, "job": { "id": "…", "status": "queued" } }
 ```
 
+#### Phase 3 구현 (현재 동작)
+
+- `POST /projects/{pid}/arrangements` · `PUT /arrangements/{arid}` — 본문 `{ "name", "settings" }`. `settings`는 위 형식에 더해
+  `plan_override`(선택): 결과 리포트의 `arrangement.plan`(ArrangementPlan JSON)을 사용자가 수정한 것. 저장 시 스키마 검증, 실패하면 `422`.
+  실행 시 현재 편성·구간과 맞지 않거나 구간마다 멜로디 담당이 정확히 1개가 아니면 무시하고 규칙 전략으로 대체하며 그 사유를 결과에 기록(`plan_override_ignored`).
+  설정 화면에서 해제할 수 있다(`plan_override: null`).
+- `POST /arrangements/{arid}/run` → `202` 작업. 프로젝트 원본 자산의 **가장 최근 성공한 분석 작업의 IR**을 입력으로 실제 편곡 엔진(`pipeline_name="arrangement-pipeline"`, `execution_mode="production"`)을 실행.
+  분석 결과가 없으면: 개발 환경 + `PIPELINE_PROFILE=mock`이면 MOCK 파이프라인(`execution_mode="mock"`, 모든 산출물에 MOCK 표시), 그 외에는 `409 NO_ANALYSIS`.
+  운영 환경에서 MOCK 설정이면 `409 MOCK_NOT_ALLOWED`. 기타: `409 NO_SOURCE`, `409 NO_ENSEMBLE`, `409 JOB_ACTIVE`, `422 INVALID_CONSTRAINT`.
+- 산출물(`artifacts[].kind`): `musicxml`(arrangement.musicxml), `midi`(arrangement.mid), `ir`(arrangement.ir.json, stage=arranged),
+  `analysis_json`(arrangement-report.json: 결과 요약 + `changes`(원곡 음표별 처리 이력) + `notes_view`(비교 피아노 롤 데이터)).
+- 작업 `result`(요약): `notice`, `analysis`(bpm·박자·조·구간·입력 품질), `arrangement`(mode, style, `plan_source`, `plan_variant`, `rationale`, `plan`, `parts[].roles_by_section`),
+  `objective`(값·항목·가중치·후보), `fidelity`, `compliance`, `validation`, `changes_summary`, `quality_verified_by_listening: false`.
+
+> 아래 버전 관리·부분 재생성·음표 편집 엔드포인트는 목표 설계(Phase 8)이며 아직 구현되지 않았다.
+
 **GET `/arrangements/{arid}/versions/{v}`**
 
 ```json

@@ -110,6 +110,12 @@ symbolic(MIDI/XML)→ parse → (MIDI면) 양자화/철자 추정 → 트랙 역
 
 ## 6. 편곡 엔진 AI/알고리즘 설계
 
+> **Phase 3 구현 현황 (2026-12):** 코드 `packages/orchestrator_core/src/orchestrator_core/arrange/`, 평가 [EVAL_REPORT_PHASE3.md](EVAL_REPORT_PHASE3.md).
+> - Strategy Layer = **규칙 기반 `RuleStrategy`** (D-006, D-012). 후보 계획 K개 → 실현 → 검증·자동 수정 → 목적함수로 선택.
+> - §6.2의 CP-SAT 대신 DP·빔·Viterbi (D-013). 하드 제약은 검증기 자동 수정으로 보장.
+> - §6.3의 유사도 구간(≥80 / 50–80 / <50), 텍스처 패턴(지속·반복·싱코페이션·아르페지오 3종·스트럼·베이스 5종), 대선율(가이드톤·카운터라인), 리하모니(반복 구간, 유사도 <50)를 구현. 멜로디 장식·구조 재배치(인트로 생성)는 미구현.
+> - 파이프라인 단계: `load_analysis → plan → arrange → validate → export`. 산출물: MusicXML, MIDI, `arrangement.ir.json`(stage=arranged), `arrangement-report.json`.
+
 ### 6.1 책임 분리
 
 | 결정 | 담당 | 이유 |
